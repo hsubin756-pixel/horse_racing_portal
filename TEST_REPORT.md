@@ -1,4 +1,18 @@
 # 실제 검증 기록
+
+## 2027-01-02 CI 부하 DB 초기화 수정
+
+- 수정 전 Actions [44008965961](https://github.com/hsubin756-pixel/horse_racing_portal/actions/runs/44008965961), `47860e3`: Gradle build/스택 기동 성공, ML 30건과 API/도구 133건 성공. `tests/scale.py`가 SQL 파일을 파일명순(V10, V11, V12, V1, ...)으로 실행하는 단계에서 실패했습니다. 뒤의 백업·Chromium·edge/TLS·의존 서비스 장애 검사는 건너뛰었습니다.
+- 수정: 부하용 빈 스키마를 임시 백엔드의 Flyway로 초기화 → 준비 확인 → OFFICIAL/FINISHED 합성 자료 적재 → DB 행 수 10,040/1,008/20,096 및 API 확인 → 부하 검사 순서로 변경했습니다. SQL stderr와 초기화 실패 로그를 남기고 실패 시에도 임시 자원 정리를 시도합니다. CI API 검사는 격리 실행기로 전환했고 JUnit/부하/브라우저 보고서 보관을 추가했습니다.
+- 로컬 Windows/Python 3.12: `py -3.12 -m unittest discover -s tests -p test_scale_setup.py -v` **4건 통과**. 마이그레이션 이후 적재, 초기화 실패 시 미적재/부하 미실행/정리, 자료 수 불일치 차단/정리, 종료된 백엔드 로그 출력을 mock 기반으로 검사했습니다. 실제 MySQL/Flyway를 실행한 검사와는 구별합니다.
+- 로컬 Docker 엔진이 실행 중이지 않아 로컬 전체 스택은 실행하지 않았습니다. 전체 스택은 아래 GitHub Actions에서 확인했습니다. 기존 사용자 PC의 실제 데이터·예약 작업·ML 최종 검증 묶음은 조회하지 않았습니다.
+- 첫 수정 Actions [53166770366](https://github.com/hsubin756-pixel/horse_racing_portal/actions/runs/53166770366), `251450f`: 빌드/기동·ML 30건·격리 API/도구 137건 통과. 부하 50명/30초·10,040두/1,008경주/20,096건 성공(p95 약 199ms, 해당 CI 1회 측정). 백업의 별도 스키마 복원과 체크섬 비교 성공. Playwright 1.56.1이 Ubuntu 26.04를 지원하지 않아 브라우저 설치에서 실패했습니다. CI를 ubuntu-24.04로 고정해 후속 단계까지 재검증합니다.
+- Ubuntu 24.04 Actions [53167377660](https://github.com/hsubin756-pixel/horse_racing_portal/actions/runs/53167377660), `5ce2c46`: 빌드/기동·ML 30건·격리 API/도구 137건·부하(p95 약 333ms)·백업 복원·Chromium 설치 성공. E2E는 22/23건 통과했고 회원 흐름에서 검색 결과 갱신 전 `.horse-card` 20개에 대한 strict locator 오류가 발생했습니다. 결과 1건 확인 후 대상 말 링크를 클릭하도록 수정했으며 제품 코드는 변경하지 않았습니다. 후속 edge/TLS/의존 서비스 장애 검사는 이 실행에서 건너뛰었습니다.
+- **최종 코드 전체 통과:** Actions [53168296840](https://github.com/hsubin756-pixel/horse_racing_portal/actions/runs/53168296840), `e15b4ca`, Ubuntu 24.04. Gradle/프런트 빌드·기동, ML 30건, 격리 API/도구 137건(추가 회귀 4건 포함), Chromium **23/23건** 통과. 부하 50명/30초·10,040두/1,008경주/20,096건에서 21,148요청·오류 0·p95 172.16ms를 기록했습니다. 백업/별도 스키마 복원/체크섬, 프록시 한국어 429, 임시 CA TLS·호스트명·HSTS, 실제 DB/ML 중단 시 한국어 503 및 서비스 복구, 보고서 업로드까지 모두 성공했습니다. 공개 HTTPS 배포·사용자 실제 DB 복구·모델 최종 성능 검증 결과는 아닙니다.
+- 위 성공 이후에는 CURRENT_STATUS/PROGRESS/TEST_REPORT 3개 문서에만 최종 결과를 반영했습니다. 실행 코드와 CI 설정의 검증 버전은 동일합니다.
+
+아래는 이전 시점의 검증 기록입니다.
+
 2026-10-22, Codex cloud Linux. 합성 데이터 전용.
 
 ## Phase 1
