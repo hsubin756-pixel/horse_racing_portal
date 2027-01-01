@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.*;
 class CatalogController {
 
     private final CatalogService service;
+    private final RaceSearchService raceSearch;
 
-    CatalogController(CatalogService service) {
+    CatalogController(CatalogService service, RaceSearchService raceSearch) {
         this.service = service;
+        this.raceSearch = raceSearch;
     }
 
     @GetMapping("/horses")
@@ -42,9 +44,29 @@ class CatalogController {
     Object races(
         @RequestParam(defaultValue = "") String q,
         @RequestParam(required = false) LocalDate date,
+        @RequestParam(required = false) LocalDate from,
+        @RequestParam(required = false) LocalDate to,
+        @RequestParam(defaultValue = "") String venue,
+        @RequestParam(defaultValue = "") String status,
+        @RequestParam(defaultValue = "") String source,
+        @RequestParam(defaultValue = "desc") String direction,
         @RequestParam(defaultValue = "0") int page
     ) {
-        return service.races(q.trim(), date, page);
+        return raceSearch.search(
+            new RaceSearchService.Filters(q.trim(), date, from, to, venue.trim(), status, source),
+            page,
+            direction
+        );
+    }
+
+    @GetMapping("/races/venues")
+    Object venues() {
+        return raceSearch.venues();
+    }
+
+    @GetMapping("/races/home")
+    Object home() {
+        return raceSearch.home();
     }
 
     @GetMapping("/races/{id}")

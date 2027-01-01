@@ -6,7 +6,9 @@
 | GET /horses/{id} | 이름/성별/생일/모색/부모/조교사 | 공개 |
 | GET /horses/{id}/history | 최근 경주 먼저, 경주 링크 ID | 공개 |
 | GET /horses/{id}/pedigree | 루트 + 양쪽 조상 3단계, null은 정보 없음 | 공개 |
-| GET /races | q, date(YYYY-MM-DD), page. 20건 Page | 공개 |
+| GET /races | q, date, from, to(YYYY-MM-DD), venue, status, source, direction, page. 20건 Page | 공개 |
+| GET /races/venues | DB에 등록된 경마장 이름 목록(중복 제거) | 공개 |
+| GET /races/home | 한국 시간 기준일, 전체 경주 수, 예정 경주/최근 확정 결과 각 최대 3건 | 공개 |
 | GET /races/{id} | 경주와 출전 기록 | 공개 |
 | POST /auth/register | email, password(10~72자, UTF-8 72바이트 이하), nickname. 201 | 공개 |
 | POST /auth/login | email, password → token, nickname, expiresIn | 공개 |
@@ -19,6 +21,20 @@
 400 잘못된 입력, 401 인증 실패/만료/철회, 404 대상 없음, 409 중복, 503 ML 장애. OpenAPI: /v3/api-docs, Swagger UI: /swagger-ui/index.html.
 
 ## 추가 실패 응답과 운영 프록시
+
+### 경주 검색과 홈 구분 (2027-01-02)
+
+- `q`는 경주명 부분 검색(최대 150자), `venue`는 정확한 경마장 이름(최대 100자)입니다. `%`, `_`, 역슬래시는 검색어의 문자 그대로 취급합니다.
+- `from`/`to`는 양끝을 포함하는 개최일 범위이며 한쪽만 지정할 수 있습니다. 기존 `date`는 정확한 개최일로 계속 지원하고 다른 조건과 AND로 결합합니다. 시작일이 종료일보다 늦으면 400입니다.
+- `status`: 생략/빈 값은 전체, 또는 `SCHEDULED`, `RUNNING`, `OFFICIAL`, `CANCELLED`, `VOID`.
+- `source`: 생략/빈 값은 전체, `KRA`는 `KRA_` 접두부의 모든 제공 API, `SYNTHETIC`은 `synthetic_fixture`, `OTHER`는 나머지 자료입니다. 원본 source 값은 응답에 그대로 남습니다.
+- `direction=desc`(기본)/`asc`: 개최일·발주 시각·ID 순으로 정렬합니다. 페이지는 0부터 시작하며 조건 적용 후 20건씩 반환합니다. 잘못된 상태·출처·정렬·날짜·페이지는 400입니다.
+- `/races/home`은 서버 Clock의 한국 시간(`Asia/Seoul`) 날짜를 사용합니다. `upcoming`: 오늘을 포함한 이후의 `SCHEDULED`, 이른 개최일순. `recentResults`: 오늘까지의 `OFFICIAL`, 최신 개최일순. 각각 최대 3건이며 취소·불성립·심의 중은 포함하지 않습니다. 과거에 남은 예정 상태와 미래일의 확정 상태도 제외합니다. 오늘의 발주 시각 경과 여부를 실시간 진행 상태로 추정하지는 않습니다.
+- 홈 응답의 `asOfDate`, `timeZone`, `totalRaces`는 목록 구분의 기준과 전체 DB 경주 수입니다. 두 목록 중 하나가 비어 있어도 다른 목록을 대신 복사하지 않습니다.
+
+예: `/api/races?venue=서울&from=2027-01-01&to=2027-01-31&status=OFFICIAL&source=KRA`.
+
+### 기존 실패 응답
 - `GET /api/health`는 실제 DB에 `SELECT 1`을 실행합니다. 연결 불가 시 한국어 메시지와 503을 반환합니다. ML 장애 여부는 이 endpoint에 포함하지 않습니다.
 - JWT는 서명/issuer/만료와 함께 `exp`, `iat`, UUID 형식 `jti`, 양수 회원 ID `sub`를 요구합니다. 누락·잘못된 claims는 401입니다.
 - 예측 서버의 timeout, 응답 항목 누락/null, 알 수 없는 말, 중복 말, 범위 밖 점수는 503으로 처리합니다.

@@ -75,5 +75,5 @@ npx --yes -p prettier@3 -p prettier-plugin-java prettier --write "src/**/*.java"
 2. `TEST_BASE_URL`(임시 백엔드 주소)과 `KEIBA_DB`(임시 스키마)를 지정해 테스트 실행. 테스트·KRA 임시 픽스처의 DB 조작도 모두 이 스키마로 향합니다(`scripts/backup.py`의 `mysql()`이 `keiba`를 `KEIBA_DB`로 치환)
 3. 성공·실패·Ctrl+C와 관계없이 컨테이너와 스키마 삭제
 
-실행 전 Compose 스택(`db`, `ml`)이 떠 있고 `./scripts/up.sh`로 백엔드 이미지가 빌드돼 있어야 합니다. 일부 모듈만: `python3 tests/run_isolated.py test_ml test_auth`. ML 서비스는 공유하며(상태 없음), KRA 진행표 디렉터리는 읽기 전용으로 연결합니다. CI는 매번 새 DB를 쓰므로 기존 `unittest discover`를 그대로 사용합니다.
+실행 전 Compose 스택(`db`, `ml`)이 떠 있고 `./scripts/up.sh`로 백엔드 이미지가 빌드돼 있어야 합니다. 일부 모듈만: `python3 tests/run_isolated.py test_ml test_auth`. ML 서비스는 공유하며(상태 없음), KRA 진행표 디렉터리는 읽기 전용으로 연결합니다. CI도 같은 격리 실행기를 사용합니다.
 

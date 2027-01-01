@@ -31,8 +31,7 @@ class CatalogServiceTest {
             () -> service.horses("", 0, "password", "asc"),
             () -> service.horses("", 0, "name", "sideways"),
             () -> service.horses("", -1, "name", "asc"),
-            () -> service.horses("x".repeat(101), 0, "name", "asc"),
-            () -> service.races("", null, -1)
+            () -> service.horses("x".repeat(101), 0, "name", "asc")
         }) {
             assertEquals(400, assertThrows(ApiException.class, call::run).status());
         }
