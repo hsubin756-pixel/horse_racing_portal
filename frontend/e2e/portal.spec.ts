@@ -18,7 +18,7 @@ test('register, login, favorites, prediction and logout',async({page})=>{
  await expect(page.getByRole('status')).toContainText('회원가입이 완료되었습니다');await page.getByRole('link',{name:'로그인하기 →'}).click();
  await page.getByLabel('이메일',{exact:true}).fill(email);await page.getByLabel('비밀번호',{exact:true}).fill('wrong-password');await page.getByRole('button',{name:'로그인 ↗'}).click();await expect(page.getByRole('alert')).toContainText('올바르지 않습니다');
  await page.getByLabel('비밀번호',{exact:true}).fill(password);await page.getByRole('button',{name:'로그인 ↗'}).click();await expect(page.getByRole('heading',{name:'나의 즐겨찾기'})).toBeVisible();
- await page.getByRole('link',{name:'경주마',exact:true}).click();await page.getByLabel('경주마 이름',{exact:true}).fill('유키노');await page.getByRole('button',{name:'검색 ↗'}).click();await page.locator('.horse-card').click();
+ await page.getByRole('link',{name:'경주마',exact:true}).click();await page.getByLabel('경주마 이름',{exact:true}).fill('유키노');await page.getByRole('button',{name:'검색 ↗'}).click();await expect(page.locator('.horse-card')).toHaveCount(1);await page.getByRole('link',{name:/유키노 세레나/}).click();
  await page.getByRole('button',{name:'☆ 즐겨찾기 추가'}).click();await expect(page.getByRole('status')).toContainText('추가했습니다');
  await page.getByRole('button',{name:'☆ 즐겨찾기 추가'}).click();await expect(page.getByRole('status')).toContainText('이미 즐겨찾기');
  await page.getByRole('link',{name:'즐겨찾기',exact:true}).click();await expect(page.locator('.horse-card')).toHaveCount(1);await page.getByRole('button',{name:'유키노 세레나 즐겨찾기 삭제'}).click();await expect(page.getByText('등록된 즐겨찾기가 없습니다.',{exact:false})).toBeVisible();

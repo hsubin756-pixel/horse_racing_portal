@@ -7,6 +7,7 @@
 - 로컬 Windows/Python 3.12: `py -3.12 -m unittest discover -s tests -p test_scale_setup.py -v` **4건 통과**. 마이그레이션 이후 적재, 초기화 실패 시 미적재/부하 미실행/정리, 자료 수 불일치 차단/정리, 종료된 백엔드 로그 출력을 mock 기반으로 검사했습니다. 실제 MySQL/Flyway를 실행한 검사와는 구별합니다.
 - 로컬 Docker 엔진이 실행 중이지 않아 전체 스택은 실행하지 않았습니다. 수정 후 GitHub Actions 전체 결과는 아직 확인 전이며 완료 후 추가합니다. 기존 사용자 PC의 실제 데이터·예약 작업·ML 최종 검증 묶음은 조회하지 않았습니다.
 - 첫 수정 Actions [53166770366](https://github.com/hsubin756-pixel/horse_racing_portal/actions/runs/53166770366), `251450f`: 빌드/기동·ML 30건·격리 API/도구 137건 통과. 부하 50명/30초·10,040두/1,008경주/20,096건 성공(p95 약 199ms, 해당 CI 1회 측정). 백업의 별도 스키마 복원과 체크섬 비교 성공. Playwright 1.56.1이 Ubuntu 26.04를 지원하지 않아 브라우저 설치에서 실패했습니다. CI를 ubuntu-24.04로 고정해 후속 단계까지 재검증합니다.
+- Ubuntu 24.04 Actions [53167377660](https://github.com/hsubin756-pixel/horse_racing_portal/actions/runs/53167377660), `5ce2c46`: 빌드/기동·ML 30건·격리 API/도구 137건·부하(p95 약 333ms)·백업 복원·Chromium 설치 성공. E2E는 22/23건 통과했고 회원 흐름에서 검색 결과 갱신 전 `.horse-card` 20개에 대한 strict locator 오류가 발생했습니다. 결과 1건 확인 후 대상 말 링크를 클릭하도록 수정했으며 제품 코드는 변경하지 않았습니다. 후속 edge/TLS/의존 서비스 장애 검사는 이 실행에서 건너뛰었습니다.
 
 아래는 이전 시점의 검증 기록입니다.
 
