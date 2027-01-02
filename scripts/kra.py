@@ -21,8 +21,8 @@ STATE = ROOT / '.runtime' / 'kra'
 ENDPOINT = 'https://apis.data.go.kr/B551015/API214_1/RaceDetailResult_1'
 PAGE_SIZE = 100
 MAX_BYTES = 4 * 1024 * 1024
-# A real 100-row result took 37-42s on 2027-01-02. The old 30s socket
-# timeout discarded valid responses before the provider finished.
+# The gateway returned HTTP 504 after ~60s in both WSL and Windows.
+# Allow that status to arrive instead of hiding it behind a 30s socket timeout.
 REQUEST_TIMEOUT = 75
 MEETS = {'1': '서울', '2': '제주', '3': '부산경남'}
 # API214_1 실제 응답에서 확인한 약칭. 원본 행은 변경하지 않습니다.
