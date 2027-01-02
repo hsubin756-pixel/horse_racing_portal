@@ -1,5 +1,39 @@
 # 데이터 운영 후속 작업 — 2026-10-28
 
+## 2027-01-02 예약 실행 복구와 기간 보충
+
+Windows 작업에 `--distribution "Ubuntu"`를 직접 넣었던 환경(WSL 2.6.3)에서 `WSL_E_DISTRO_NOT_FOUND`/`0xFFFFFFFF`를 재현했습니다. 동일 계정·동일 경로에서 불필요한 인자 따옴표를 제거하자 무호출 예약 검사가 0으로 종료했습니다. 아래 설치기는 공백 없는 ASCII WSL 배포판/경로를 검증하고 별도의 Windows 실행기를 사용합니다.
+
+```bash
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w scripts/install-kra-task.ps1)" \
+  -Distribution Ubuntu -ProjectPath "$PWD" -At "20:00" -MaxCalls 25 -DailyCap 500 -Replace
+```
+
+기존 작업 교체에는 `-Replace`가 필요하며 먼저 XML을 보관합니다. 실행기는 `%LOCALAPPDATA%\Keiba\run-kra-daily.ps1`에, Python 실행기는 운영 저장소의 `.runtime/kra/operations/kra_operate.py`에 설치합니다. 소스를 업데이트한 뒤 설치기를 다시 실행해야 설치 사본도 갱신됩니다. Linux 경로에 공백이 있으면 등록을 중단하므로 공백 없는 운영 경로를 사용하세요.
+
+- Windows 실행기가 Docker Desktop을 준비하고 **기존** `keiba-db-1`의 healthy 상태를 확인합니다. 없는 DB 컨테이너나 볼륨을 새로 만들지 않습니다. 로그인·PC 전원은 계속 필요합니다.
+- Windows 시작/단계/종료 코드/표준 출력·오류는 `%LOCALAPPDATA%\Keiba\logs`의 날짜별 파일과 `latest.json`에 보관합니다. 시스템 작업 로그 활성화 권한이 없어도 이 로그를 사용합니다.
+- Linux의 `daily-latest.json`, `backfill-latest.json`, `calls-YYYYMMDD.json`은 `.runtime/kra/operations`에 있습니다. 매 실제 요청 **전** 호출을 예약하므로 실패/중단도 보수적으로 집계합니다. 재실행·보충 모드가 한국 날짜별 상한을 공유합니다. 직접 실행한 다른 도구의 사용량까지 조회하는 장부는 아닙니다.
+- `MaxCalls=25`는 정상 일일 실행의 제한, `DailyCap=500`은 이 실행기의 모드 전체 합계 제한입니다. 공개 포털의 두 API 개발 트래픽 표시는 각각 3,000이지만 계정별 남은 양을 조회한 값은 아닙니다. 계정 한도와 별도 사용량에 맞게 설정하세요. 당일 장부가 생긴 뒤 상한을 바꾸면 거부합니다. 장부를 삭제하면 자체 상한을 보장할 수 없으므로 보존하세요.
+- `--retry-failed`는 보존된 실패 항목을 다음 실행에서 한 번 다시 확인하며, 같은 실행 안에서 API 오류를 반복 요청하지 않습니다. 페이지 캐시·이미 반영한 경주를 재사용하고 기존 결과를 덮어쓰지 않습니다.
+
+기간 보충(운영 저장소 루트, 다른 수집과 동시 실행하지 않음):
+
+```bash
+python3 .runtime/kra/operations/kra_operate.py --project-root "$PWD" --daily-cap 500 \
+  backfill --max-calls 500 --from 2026-11-16 --to 2027-01-01 --prepare-only
+python3 .runtime/kra/operations/kra_operate.py --project-root "$PWD" --daily-cap 500 \
+  backfill --max-calls 500 --from 2026-11-16 --to 2027-01-01 --retry-failed
+```
+
+첫 명령은 계획·기존 상태 병합만 수행하고 API를 호출하지 않습니다. 두 번째는 현재 날짜의 남은 공용 상한에서만 요청합니다. `complete`는 사이트·학습 전부 완료, `collected_with_holds`는 원본 수집은 끝났지만 제공기관 누락 등으로 사이트 반영 보류가 남은 상태, `partial`은 상한/미수집으로 미완료, `failed`는 중단, `prepared`는 계획만 준비된 상태입니다. 프로세스 종료 코드 0과 자료 전체 완료를 구별합니다.
+
+Windows 실행기의 `-Mode backfill -DateFrom YYYY-MM-DD -DateTo YYYY-MM-DD -DisableTaskOnComplete KEIBA-KRA-Backfill-YYYYMMDD-YYYYMMDD`를 일일 예약으로 등록할 수 있습니다. 원본이 모두 수집돼 `complete` 또는 `collected_with_holds`이면 해당 보충 작업만 비활성화합니다. 후자의 보류는 원본 정정 검토가 필요하며 같은 캐시를 계속 재처리하지 않습니다.
+
+이번 사용자 운영 복구에서는 매일 20:00 정상 갱신과 20:30의 고정 기간 보충을 등록했습니다. 로컬 예약 진입/DB 준비 검사는 성공했으나 실제 수집 시도에서는 API214_1/API155 모두 HTTP 504(약 60초)를 확인했습니다. 따라서 **수집 완료로 기록하지 않으며**, 서비스 응답이 돌아온 뒤 보존된 계획에서 재개해야 합니다. 상세 실제 결과는 로컬 복구 보고서 및 이후 실행 로그를 기준으로 확인합니다.
+
+공개 안내: [경주성적정보](https://www.data.go.kr/data/15063979/openapi.do), [AI학습용 경주결과](https://www.data.go.kr/data/15143803/openapi.do).
+
 백업 완료 후 적용하는 다섯 단계입니다. 실제 API 인증키와 기존 수집 자료는 사용자 WSL에 있으므로 클라우드 테스트 결과와 사용자 실제 실행 결과를 구분합니다.
 
 ## 1. 업데이트와 경주불성립 반영
