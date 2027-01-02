@@ -34,7 +34,7 @@ if ($LASTEXITCODE -ne 0) { throw 'WSL runtime permissions setup failed.' }
 $Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`" -Distribution $Distribution -ProjectPath $ProjectPath -MaxCalls $MaxCalls -DailyCap $DailyCap -RetryFailed"
 $Action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $Arguments
 $Trigger = New-ScheduledTaskTrigger -Daily -At $Time
-$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2) -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 5)
 $Principal = New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Trigger -Settings $Settings -Principal $Principal -Description "KRA incremental sync with Docker/DB readiness, durable call cap and captured exit logs. No model promotion." -Force:$Replace
 Write-Output "Installed: $TaskName at $At (Windows local time). Logs: $install\logs; Linux status: .runtime/kra/operations"
