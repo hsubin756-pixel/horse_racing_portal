@@ -1,0 +1,1722 @@
+{
+  "kind": "retrospective_service_comparison",
+  "inputHashes": {
+    "1-20260801-20261115.csv": "34f9df9c65e29df93a462e5822962365719f0e46ceb66882e428558e1e40a714",
+    "1-20261116-20270101.csv": "7607ae50ad61bb5a3f0afeba8628a566978738504e65fb5cc1b2a12b04da18fd",
+    "2-20260501-20260731.csv": "85c00b462bc2c40db4fb1ac913bb7bdca03d276f8a768dd9480a9f668ff094a4",
+    "2-20260801-20261115.csv": "6a012020a837eb6597f7ae008cf8590488e3305b23896d4f62a5fc845f538b97",
+    "2-20261116-20270101.csv": "d640a67e38480aedbb64e88245e20cb662bdcd204f7978ceef4cad9b65402e54",
+    "3-20260801-20261115.csv": "f7c35166d5f68688cb43722d00b0432e3b760889f29adaff4309318451820423",
+    "3-20261116-20270101.csv": "53e0db1cefc1dcd0a5b4921938bd9d44e573b3ccb12739d59684e4b566f6e573",
+    "seoul-2025.csv": "ff698ba8ce50222cd4fc173b07a66a341484f34c5ed7362ec7c09d34f24b9805"
+  },
+  "artifactHashes": {
+    "real-model.joblib": "c9051a05290f74927eeb013d9f40b1ff930e7e7ac07051cb7c68031ad2ac6da3",
+    "real-history.json": "04c858190bd981d4c90589c0c0fddbe68de975c4c8aa58aec5ccea1b94af1768",
+    "real-model-report.json": "3b769a9977aa9fd8482ff190193be6060f5d8d7d48441598d70eb0bba0538116",
+    "app.py": "8103017a270dc98c3b1e2e88f707b5c073df735f33dfac61bc0034aa61480039"
+  },
+  "planSha256": "73b64211cdd7552b2b52b8cffed405e4e1e7ce86e13168119421d891f9c1b3a7",
+  "plan": {
+    "kind": "retrospective_service_revalidation",
+    "createdAt": "2027-01-02T09:12:53.056696+00:00",
+    "primaryWindow": [
+      "2026-11-16",
+      "2027-01-02"
+    ],
+    "rollingWindows": [
+      [
+        "2026-10-04",
+        "2026-11-03"
+      ],
+      [
+        "2026-11-03",
+        "2026-12-03"
+      ],
+      [
+        "2026-12-03",
+        "2027-01-02"
+      ]
+    ],
+    "candidateCohorts": [
+      "seoul",
+      "seoul_busan",
+      "jeju"
+    ],
+    "features": "same 13 market-free incumbent features",
+    "params": {
+      "n_estimators": 120,
+      "max_depth": 5,
+      "min_samples_leaf": 8,
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "historyPolicy": "Both incumbent and candidates use service real_features; histories frozen at each training cutoff.",
+    "metrics": [
+      "top3Recall",
+      "paired race bootstrap delta against incumbent and market",
+      "rocAuc",
+      "averagePrecision"
+    ],
+    "threshold": "Review only if recall delta mean and descriptive 95% lower bound > 0 against incumbent AND market in every comparable window; no automatic promotion.",
+    "priorJejuCandidate": "combined, 2026-12-01..2027-01-01, training before 2026-11-23; retrospective diagnostic only because no frozen bundle found",
+    "tuning": false,
+    "automaticPromotion": false
+  },
+  "dataAudit": {
+    "status": "retrospective_only",
+    "preRaceAvailabilityVerified": false,
+    "target": "finish_position <= 3",
+    "featureSets": {
+      "base": [
+        "priorMeanFinish",
+        "starts",
+        "distance"
+      ],
+      "recent": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "recentMeanFinish",
+        "recentTop3Rate",
+        "daysSinceLastStart",
+        "hasHistory"
+      ],
+      "distance": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "distanceTop3Rate",
+        "distanceStarts"
+      ],
+      "connections": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "jockeyTop3Rate",
+        "jockeyStarts",
+        "trainerTop3Rate",
+        "trainerStarts"
+      ],
+      "physical": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "carriedWeight",
+        "horseWeight",
+        "gate",
+        "fieldSize",
+        "ageYears",
+        "sexCode"
+      ],
+      "combined": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "recentMeanFinish",
+        "recentTop3Rate",
+        "daysSinceLastStart",
+        "hasHistory",
+        "distanceTop3Rate",
+        "distanceStarts",
+        "jockeyTop3Rate",
+        "jockeyStarts",
+        "trainerTop3Rate",
+        "trainerStarts",
+        "carriedWeight",
+        "horseWeight",
+        "gate",
+        "fieldSize",
+        "ageYears",
+        "sexCode"
+      ],
+      "without_recent": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "distanceTop3Rate",
+        "distanceStarts",
+        "jockeyTop3Rate",
+        "jockeyStarts",
+        "trainerTop3Rate",
+        "trainerStarts",
+        "carriedWeight",
+        "horseWeight",
+        "gate",
+        "fieldSize",
+        "ageYears",
+        "sexCode"
+      ],
+      "without_distance": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "recentMeanFinish",
+        "recentTop3Rate",
+        "daysSinceLastStart",
+        "hasHistory",
+        "jockeyTop3Rate",
+        "jockeyStarts",
+        "trainerTop3Rate",
+        "trainerStarts",
+        "carriedWeight",
+        "horseWeight",
+        "gate",
+        "fieldSize",
+        "ageYears",
+        "sexCode"
+      ],
+      "without_connections": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "recentMeanFinish",
+        "recentTop3Rate",
+        "daysSinceLastStart",
+        "hasHistory",
+        "distanceTop3Rate",
+        "distanceStarts",
+        "carriedWeight",
+        "horseWeight",
+        "gate",
+        "fieldSize",
+        "ageYears",
+        "sexCode"
+      ],
+      "without_physical": [
+        "priorMeanFinish",
+        "starts",
+        "distance",
+        "recentMeanFinish",
+        "recentTop3Rate",
+        "daysSinceLastStart",
+        "hasHistory",
+        "distanceTop3Rate",
+        "distanceStarts",
+        "jockeyTop3Rate",
+        "jockeyStarts",
+        "trainerTop3Rate",
+        "trainerStarts"
+      ]
+    },
+    "tracks": {
+      "1": {
+        "races": 1454,
+        "rows": 15054,
+        "days": 139,
+        "firstDate": "2025-01-04",
+        "lastDate": "2026-12-27",
+        "missing": {
+          "jockey": 0,
+          "trainer": 0,
+          "horse_weight": 658,
+          "carried_weight": 0,
+          "gate": 0,
+          "birth_date": 0,
+          "win_odds": 0
+        }
+      },
+      "2": {
+        "races": 521,
+        "rows": 4943,
+        "days": 72,
+        "firstDate": "2026-05-01",
+        "lastDate": "2027-01-01",
+        "missing": {
+          "jockey": 0,
+          "trainer": 0,
+          "horse_weight": 0,
+          "carried_weight": 0,
+          "gate": 0,
+          "birth_date": 0,
+          "win_odds": 26
+        }
+      },
+      "3": {
+        "races": 245,
+        "rows": 2615,
+        "days": 29,
+        "firstDate": "2026-08-07",
+        "lastDate": "2027-01-01",
+        "missing": {
+          "jockey": 0,
+          "trainer": 0,
+          "horse_weight": 0,
+          "carried_weight": 0,
+          "gate": 0,
+          "birth_date": 0,
+          "win_odds": 0
+        }
+      }
+    },
+    "forbiddenInputs": [
+      "finish_position",
+      "win_odds",
+      "place_odds",
+      "rating",
+      "current_race_time",
+      "current_sectionals"
+    ],
+    "featureTiming": {
+      "history": "strictly earlier dates",
+      "distance": "race metadata; no snapshot timestamp",
+      "connections": "current identities from result CSV; history from earlier dates",
+      "physical": "result CSV; publication time unknown; fieldSize is retained result count"
+    },
+    "limitations": [
+      "Retrospective results CSV: pre-race availability timestamps are absent; no live-pre-race validation claim.",
+      "Roster contains retained finishers after export exclusions; field size and evaluation population may use post-race selection.",
+      "Result-API odds are treated as post-close reference, not a timestamp-matched executable price or model input.",
+      "History uses strictly earlier race dates, not verified historical publication timestamps; late corrections remain possible.",
+      "Person identities use names scoped by track; transfers are split and same-name people may still collide.",
+      "Histories update from earlier test dates; model weights stay fixed. Service histories are currently frozen instead.",
+      "Scores are not calibrated probabilities; no profit claim, significance claim or automatic model promotion."
+    ]
+  },
+  "incumbent": {
+    "cutoffDate": "2025-12-28",
+    "trainingRaces": 1018,
+    "dataFiles": [
+      {
+        "path": "seoul-2025.csv",
+        "sha256": "ff698ba8ce50222cd4fc173b07a66a341484f34c5ed7362ec7c09d34f24b9805"
+      }
+    ],
+    "features": [
+      "priorMeanFinish",
+      "starts",
+      "distance",
+      "jockeyTop3Rate",
+      "jockeyStarts",
+      "trainerTop3Rate",
+      "trainerStarts",
+      "carriedWeight",
+      "horseWeight",
+      "gate",
+      "fieldSize",
+      "ageYears",
+      "sexCode"
+    ]
+  },
+  "primary": {
+    "start": "2026-11-16",
+    "endExclusive": "2027-01-02",
+    "cohorts": {
+      "seoul": {
+        "status": "evaluated",
+        "trainingRaces": 1325,
+        "candidateCutoff": "2026-11-15",
+        "trainingDaysByTrack": {
+          "1": 127
+        },
+        "byTrack": {
+          "1": {
+            "testDays": 12,
+            "races": 129,
+            "marketRaces": 129,
+            "market": {
+              "rocAuc": 0.7569208023655398,
+              "averagePrecision": 0.4986537165058849,
+              "top3Recall": 0.5426356589147286,
+              "races": 129
+            },
+            "evidenceStatus": "retrospective",
+            "incumbent": {
+              "allRaces": {
+                "rocAuc": 0.6097365406643757,
+                "averagePrecision": 0.38034120975358493,
+                "top3Recall": 0.4056847545219638,
+                "races": 129
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6097365406643757,
+                "averagePrecision": 0.38034120975358493,
+                "top3Recall": 0.4056847545219638,
+                "races": 129
+              },
+              "zeroHistoryRate": 0.4016212232866618,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.13695090439276483,
+                "pairedRaceBootstrap95": [
+                  -0.18604651162790697,
+                  -0.08785529715762273
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            },
+            "retrained": {
+              "allRaces": {
+                "rocAuc": 0.6913450011987534,
+                "averagePrecision": 0.464181234169179,
+                "top3Recall": 0.4857881136950904,
+                "races": 129
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6913450011987534,
+                "averagePrecision": 0.464181234169179,
+                "top3Recall": 0.4857881136950904,
+                "races": 129
+              },
+              "zeroHistoryRate": 0.12011790714812086,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.05684754521963824,
+                "pairedRaceBootstrap95": [
+                  -0.10335917312661498,
+                  -0.007751937984496124
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              },
+              "deltaAgainstIncumbent": {
+                "top3RecallDelta": 0.08010335917312661,
+                "pairedRaceBootstrap95": [
+                  0.03617571059431524,
+                  0.12403100775193798
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            }
+          }
+        }
+      },
+      "seoul_busan": {
+        "status": "evaluated",
+        "trainingRaces": 1482,
+        "candidateCutoff": "2026-11-15",
+        "trainingDaysByTrack": {
+          "1": 127,
+          "3": 19
+        },
+        "byTrack": {
+          "1": {
+            "testDays": 12,
+            "races": 129,
+            "marketRaces": 129,
+            "market": {
+              "rocAuc": 0.7569208023655398,
+              "averagePrecision": 0.4986537165058849,
+              "top3Recall": 0.5426356589147286,
+              "races": 129
+            },
+            "evidenceStatus": "retrospective",
+            "incumbent": {
+              "allRaces": {
+                "rocAuc": 0.6097365406643757,
+                "averagePrecision": 0.38034120975358493,
+                "top3Recall": 0.4056847545219638,
+                "races": 129
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6097365406643757,
+                "averagePrecision": 0.38034120975358493,
+                "top3Recall": 0.4056847545219638,
+                "races": 129
+              },
+              "zeroHistoryRate": 0.4016212232866618,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.13695090439276483,
+                "pairedRaceBootstrap95": [
+                  -0.18604651162790697,
+                  -0.08785529715762273
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            },
+            "retrained": {
+              "allRaces": {
+                "rocAuc": 0.6928820693145795,
+                "averagePrecision": 0.45702805577535,
+                "top3Recall": 0.4754521963824289,
+                "races": 129
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6928820693145795,
+                "averagePrecision": 0.45702805577535,
+                "top3Recall": 0.4754521963824289,
+                "races": 129
+              },
+              "zeroHistoryRate": 0.11274871039056743,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.06718346253229973,
+                "pairedRaceBootstrap95": [
+                  -0.11375968992248062,
+                  -0.01808785529715762
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              },
+              "deltaAgainstIncumbent": {
+                "top3RecallDelta": 0.06976744186046512,
+                "pairedRaceBootstrap95": [
+                  0.03094315245478036,
+                  0.10852713178294573
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            }
+          },
+          "3": {
+            "testDays": 10,
+            "races": 88,
+            "marketRaces": 88,
+            "market": {
+              "rocAuc": 0.7869795881665318,
+              "averagePrecision": 0.5427704004120965,
+              "top3Recall": 0.5643939393939393,
+              "races": 88
+            },
+            "evidenceStatus": "retrospective",
+            "incumbent": {
+              "allRaces": {
+                "rocAuc": 0.6118604442046578,
+                "averagePrecision": 0.39223329453115485,
+                "top3Recall": 0.4128787878787879,
+                "races": 88
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6118604442046578,
+                "averagePrecision": 0.39223329453115485,
+                "top3Recall": 0.4128787878787879,
+                "races": 88
+              },
+              "zeroHistoryRate": 0.9616204690831557,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.15151515151515152,
+                "pairedRaceBootstrap95": [
+                  -0.20454545454545456,
+                  -0.09848484848484848
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            },
+            "retrained": {
+              "allRaces": {
+                "rocAuc": 0.6890932694901538,
+                "averagePrecision": 0.45561654192854295,
+                "top3Recall": 0.47348484848484845,
+                "races": 88
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6890932694901538,
+                "averagePrecision": 0.45561654192854295,
+                "top3Recall": 0.47348484848484845,
+                "races": 88
+              },
+              "zeroHistoryRate": 0.21855010660980811,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.09090909090909091,
+                "pairedRaceBootstrap95": [
+                  -0.14393939393939392,
+                  -0.03787878787878787
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              },
+              "deltaAgainstIncumbent": {
+                "top3RecallDelta": 0.0606060606060606,
+                "pairedRaceBootstrap95": [
+                  0.0,
+                  0.11742424242424243
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            }
+          }
+        }
+      },
+      "jeju": {
+        "status": "evaluated",
+        "trainingRaces": 437,
+        "candidateCutoff": "2026-11-14",
+        "trainingDaysByTrack": {
+          "2": 59
+        },
+        "byTrack": {
+          "2": {
+            "testDays": 13,
+            "races": 84,
+            "marketRaces": 84,
+            "market": {
+              "rocAuc": 0.7568567577233087,
+              "averagePrecision": 0.5301388868036292,
+              "top3Recall": 0.5357142857142858,
+              "races": 84
+            },
+            "evidenceStatus": "retrospective",
+            "incumbent": {
+              "allRaces": {
+                "rocAuc": 0.5793788341448654,
+                "averagePrecision": 0.36729805242246405,
+                "top3Recall": 0.3928571428571428,
+                "races": 84
+              },
+              "matchedMarket": {
+                "rocAuc": 0.5793788341448654,
+                "averagePrecision": 0.36729805242246405,
+                "top3Recall": 0.3928571428571428,
+                "races": 84
+              },
+              "zeroHistoryRate": 1.0,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.14285714285714285,
+                "pairedRaceBootstrap95": [
+                  -0.21428571428571425,
+                  -0.07936507936507936
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            },
+            "retrained": {
+              "allRaces": {
+                "rocAuc": 0.6549475942890155,
+                "averagePrecision": 0.44707686298430926,
+                "top3Recall": 0.4563492063492064,
+                "races": 84
+              },
+              "matchedMarket": {
+                "rocAuc": 0.6549475942890155,
+                "averagePrecision": 0.44707686298430926,
+                "top3Recall": 0.4563492063492064,
+                "races": 84
+              },
+              "zeroHistoryRate": 0.09288299155609167,
+              "deltaAgainstMarket": {
+                "top3RecallDelta": -0.07936507936507936,
+                "pairedRaceBootstrap95": [
+                  -0.13492063492063494,
+                  -0.019841269841269844
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              },
+              "deltaAgainstIncumbent": {
+                "top3RecallDelta": 0.0634920634920635,
+                "pairedRaceBootstrap95": [
+                  -0.008035714285714281,
+                  0.1468253968253968
+                ],
+                "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "windows": [
+    {
+      "start": "2026-10-04",
+      "endExclusive": "2026-11-03",
+      "cohorts": {
+        "seoul": {
+          "status": "evaluated",
+          "trainingRaces": 1179,
+          "candidateCutoff": "2026-10-03",
+          "trainingDaysByTrack": {
+            "1": 113
+          },
+          "byTrack": {
+            "1": {
+              "testDays": 10,
+              "races": 104,
+              "marketRaces": 104,
+              "market": {
+                "rocAuc": 0.742501481188901,
+                "averagePrecision": 0.5084314426371819,
+                "top3Recall": 0.5224358974358974,
+                "races": 104
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.623432408413153,
+                  "averagePrecision": 0.401900401693018,
+                  "top3Recall": 0.38141025641025644,
+                  "races": 104
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.623432408413153,
+                  "averagePrecision": 0.401900401693018,
+                  "top3Recall": 0.38141025641025644,
+                  "races": 104
+                },
+                "zeroHistoryRate": 0.3391384051329056,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.14102564102564102,
+                  "pairedRaceBootstrap95": [
+                    -0.20512820512820512,
+                    -0.08012820512820512
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6704848425002469,
+                  "averagePrecision": 0.43164563864609107,
+                  "top3Recall": 0.47115384615384615,
+                  "races": 104
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6704848425002469,
+                  "averagePrecision": 0.43164563864609107,
+                  "top3Recall": 0.47115384615384615,
+                  "races": 104
+                },
+                "zeroHistoryRate": 0.09165902841429881,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.05128205128205128,
+                  "pairedRaceBootstrap95": [
+                    -0.09935897435897435,
+                    -0.006330128205128273
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.08974358974358973,
+                  "pairedRaceBootstrap95": [
+                    0.041666666666666664,
+                    0.14423076923076922
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        },
+        "seoul_busan": {
+          "status": "evaluated",
+          "trainingRaces": 1280,
+          "candidateCutoff": "2026-10-03",
+          "trainingDaysByTrack": {
+            "1": 113,
+            "3": 13
+          },
+          "byTrack": {
+            "1": {
+              "testDays": 10,
+              "races": 104,
+              "marketRaces": 104,
+              "market": {
+                "rocAuc": 0.742501481188901,
+                "averagePrecision": 0.5084314426371819,
+                "top3Recall": 0.5224358974358974,
+                "races": 104
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.623432408413153,
+                  "averagePrecision": 0.401900401693018,
+                  "top3Recall": 0.38141025641025644,
+                  "races": 104
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.623432408413153,
+                  "averagePrecision": 0.401900401693018,
+                  "top3Recall": 0.38141025641025644,
+                  "races": 104
+                },
+                "zeroHistoryRate": 0.3391384051329056,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.14102564102564102,
+                  "pairedRaceBootstrap95": [
+                    -0.20512820512820512,
+                    -0.08012820512820512
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6640643000559561,
+                  "averagePrecision": 0.42357622507508097,
+                  "top3Recall": 0.4423076923076923,
+                  "races": 104
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6640643000559561,
+                  "averagePrecision": 0.42357622507508097,
+                  "top3Recall": 0.4423076923076923,
+                  "races": 104
+                },
+                "zeroHistoryRate": 0.09074243813015583,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.08012820512820513,
+                  "pairedRaceBootstrap95": [
+                    -0.1314102564102564,
+                    -0.03205128205128205
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.06089743589743589,
+                  "pairedRaceBootstrap95": [
+                    0.012820512820512822,
+                    0.11217948717948717
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            },
+            "3": {
+              "testDays": 4,
+              "races": 36,
+              "marketRaces": 36,
+              "market": {
+                "rocAuc": 0.7839773164167627,
+                "averagePrecision": 0.5327487627447023,
+                "top3Recall": 0.5277777777777777,
+                "races": 36
+              },
+              "evidenceStatus": "descriptive_only_too_few_dates",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.6538831218762016,
+                  "averagePrecision": 0.4178764558043124,
+                  "top3Recall": 0.4444444444444444,
+                  "races": 36
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6538831218762016,
+                  "averagePrecision": 0.4178764558043124,
+                  "top3Recall": 0.4444444444444444,
+                  "races": 36
+                },
+                "zeroHistoryRate": 0.924433249370277,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.08333333333333333,
+                  "pairedRaceBootstrap95": [
+                    -0.17592592592592593,
+                    0.009259259259259257
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.7392989875688838,
+                  "averagePrecision": 0.536111237689416,
+                  "top3Recall": 0.5462962962962963,
+                  "races": 36
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.7392989875688838,
+                  "averagePrecision": 0.536111237689416,
+                  "top3Recall": 0.5462962962962963,
+                  "races": 36
+                },
+                "zeroHistoryRate": 0.17632241813602015,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": 0.01851851851851852,
+                  "pairedRaceBootstrap95": [
+                    -0.0650462962962963,
+                    0.10185185185185185
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.10185185185185185,
+                  "pairedRaceBootstrap95": [
+                    0.027777777777777773,
+                    0.18518518518518517
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        },
+        "jeju": {
+          "status": "evaluated",
+          "trainingRaces": 346,
+          "candidateCutoff": "2026-10-03",
+          "trainingDaysByTrack": {
+            "2": 46
+          },
+          "byTrack": {
+            "2": {
+              "testDays": 9,
+              "races": 63,
+              "marketRaces": 63,
+              "market": {
+                "rocAuc": 0.7349065766940163,
+                "averagePrecision": 0.5133076368095554,
+                "top3Recall": 0.5238095238095237,
+                "races": 63
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.5295925670321805,
+                  "averagePrecision": 0.36951743329150555,
+                  "top3Recall": 0.3333333333333332,
+                  "races": 63
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.5295925670321805,
+                  "averagePrecision": 0.36951743329150555,
+                  "top3Recall": 0.3333333333333332,
+                  "races": 63
+                },
+                "zeroHistoryRate": 1.0,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.1904761904761905,
+                  "pairedRaceBootstrap95": [
+                    -0.25925925925925924,
+                    -0.12685185185185194
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6583211921376173,
+                  "averagePrecision": 0.457868585972941,
+                  "top3Recall": 0.4285714285714285,
+                  "races": 63
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6583211921376173,
+                  "averagePrecision": 0.457868585972941,
+                  "top3Recall": 0.4285714285714285,
+                  "races": 63
+                },
+                "zeroHistoryRate": 0.07131011608623548,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.0952380952380952,
+                  "pairedRaceBootstrap95": [
+                    -0.15873015873015872,
+                    -0.031746031746031744
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.09523809523809523,
+                  "pairedRaceBootstrap95": [
+                    0.021164021164021163,
+                    0.1693121693121693
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "start": "2026-11-03",
+      "endExclusive": "2026-12-03",
+      "cohorts": {
+        "seoul": {
+          "status": "evaluated",
+          "trainingRaces": 1283,
+          "candidateCutoff": "2026-11-01",
+          "trainingDaysByTrack": {
+            "1": 123
+          },
+          "byTrack": {
+            "1": {
+              "testDays": 8,
+              "races": 86,
+              "marketRaces": 86,
+              "market": {
+                "rocAuc": 0.7548387096774194,
+                "averagePrecision": 0.5289890010897208,
+                "top3Recall": 0.5581395348837208,
+                "races": 86
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.6142160540135033,
+                  "averagePrecision": 0.3880469584382733,
+                  "top3Recall": 0.38759689922480617,
+                  "races": 86
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6142160540135033,
+                  "averagePrecision": 0.3880469584382733,
+                  "top3Recall": 0.38759689922480617,
+                  "races": 86
+                },
+                "zeroHistoryRate": 0.3838268792710706,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.17054263565891475,
+                  "pairedRaceBootstrap95": [
+                    -0.23643410852713173,
+                    -0.10077519379844961
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6902538134533632,
+                  "averagePrecision": 0.4771052186978643,
+                  "top3Recall": 0.49999999999999994,
+                  "races": 86
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6902538134533632,
+                  "averagePrecision": 0.4771052186978643,
+                  "top3Recall": 0.49999999999999994,
+                  "races": 86
+                },
+                "zeroHistoryRate": 0.08086560364464693,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.05813953488372093,
+                  "pairedRaceBootstrap95": [
+                    -0.11627906976744186,
+                    -1.2586830802436661e-18
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.11240310077519379,
+                  "pairedRaceBootstrap95": [
+                    0.05813953488372093,
+                    0.16666666666666669
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        },
+        "seoul_busan": {
+          "status": "evaluated",
+          "trainingRaces": 1420,
+          "candidateCutoff": "2026-11-01",
+          "trainingDaysByTrack": {
+            "1": 123,
+            "3": 17
+          },
+          "byTrack": {
+            "1": {
+              "testDays": 8,
+              "races": 86,
+              "marketRaces": 86,
+              "market": {
+                "rocAuc": 0.7548387096774194,
+                "averagePrecision": 0.5289890010897208,
+                "top3Recall": 0.5581395348837208,
+                "races": 86
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.6142160540135033,
+                  "averagePrecision": 0.3880469584382733,
+                  "top3Recall": 0.38759689922480617,
+                  "races": 86
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6142160540135033,
+                  "averagePrecision": 0.3880469584382733,
+                  "top3Recall": 0.38759689922480617,
+                  "races": 86
+                },
+                "zeroHistoryRate": 0.3838268792710706,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.17054263565891475,
+                  "pairedRaceBootstrap95": [
+                    -0.23643410852713173,
+                    -0.10077519379844961
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.693157664416104,
+                  "averagePrecision": 0.48070710044287823,
+                  "top3Recall": 0.49999999999999994,
+                  "races": 86
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.693157664416104,
+                  "averagePrecision": 0.48070710044287823,
+                  "top3Recall": 0.49999999999999994,
+                  "races": 86
+                },
+                "zeroHistoryRate": 0.08086560364464693,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.05813953488372093,
+                  "pairedRaceBootstrap95": [
+                    -0.10852713178294571,
+                    -0.011627906976744184
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.11240310077519379,
+                  "pairedRaceBootstrap95": [
+                    0.06201550387596898,
+                    0.16279069767441862
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            },
+            "3": {
+              "testDays": 4,
+              "races": 39,
+              "marketRaces": 39,
+              "market": {
+                "rocAuc": 0.8051053368779122,
+                "averagePrecision": 0.5579793011378904,
+                "top3Recall": 0.5811965811965814,
+                "races": 39
+              },
+              "evidenceStatus": "descriptive_only_too_few_dates",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.5987193779835921,
+                  "averagePrecision": 0.3549164742266857,
+                  "top3Recall": 0.3760683760683761,
+                  "races": 39
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.5987193779835921,
+                  "averagePrecision": 0.3549164742266857,
+                  "top3Recall": 0.3760683760683761,
+                  "races": 39
+                },
+                "zeroHistoryRate": 0.9375,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.2051282051282051,
+                  "pairedRaceBootstrap95": [
+                    -0.2905982905982906,
+                    -0.1111111111111111
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.7178057913843867,
+                  "averagePrecision": 0.49028267853276264,
+                  "top3Recall": 0.547008547008547,
+                  "races": 39
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.7178057913843867,
+                  "averagePrecision": 0.49028267853276264,
+                  "top3Recall": 0.547008547008547,
+                  "races": 39
+                },
+                "zeroHistoryRate": 0.18028846153846154,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.03418803418803419,
+                  "pairedRaceBootstrap95": [
+                    -0.11965811965811966,
+                    0.05128205128205127
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.17094017094017094,
+                  "pairedRaceBootstrap95": [
+                    0.094017094017094,
+                    0.2478632478632479
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        },
+        "jeju": {
+          "status": "evaluated",
+          "trainingRaces": 409,
+          "candidateCutoff": "2026-10-31",
+          "trainingDaysByTrack": {
+            "2": 55
+          },
+          "byTrack": {
+            "2": {
+              "testDays": 8,
+              "races": 54,
+              "marketRaces": 54,
+              "market": {
+                "rocAuc": 0.7572213766277693,
+                "averagePrecision": 0.5429988892732904,
+                "top3Recall": 0.5432098765432097,
+                "races": 54
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.565220700152207,
+                  "averagePrecision": 0.3737668160635579,
+                  "top3Recall": 0.345679012345679,
+                  "races": 54
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.565220700152207,
+                  "averagePrecision": 0.3737668160635579,
+                  "top3Recall": 0.345679012345679,
+                  "races": 54
+                },
+                "zeroHistoryRate": 1.0,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.19753086419753083,
+                  "pairedRaceBootstrap95": [
+                    -0.27777777777777773,
+                    -0.12330246913580259
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6928462709284626,
+                  "averagePrecision": 0.48839284090616497,
+                  "top3Recall": 0.4753086419753086,
+                  "races": 54
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6928462709284626,
+                  "averagePrecision": 0.48839284090616497,
+                  "top3Recall": 0.4753086419753086,
+                  "races": 54
+                },
+                "zeroHistoryRate": 0.06072106261859583,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.06790123456790123,
+                  "pairedRaceBootstrap95": [
+                    -0.13580246913580243,
+                    1.02798428206033e-18
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.12962962962962965,
+                  "pairedRaceBootstrap95": [
+                    0.04938271604938272,
+                    0.2160493827160494
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "start": "2026-12-03",
+      "endExclusive": "2027-01-02",
+      "cohorts": {
+        "seoul": {
+          "status": "evaluated",
+          "trainingRaces": 1369,
+          "candidateCutoff": "2026-11-29",
+          "trainingDaysByTrack": {
+            "1": 131
+          },
+          "byTrack": {
+            "1": {
+              "testDays": 8,
+              "races": 85,
+              "marketRaces": 85,
+              "market": {
+                "rocAuc": 0.7560228452751817,
+                "averagePrecision": 0.4932745503737997,
+                "top3Recall": 0.5372549019607843,
+                "races": 85
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.6065359477124184,
+                  "averagePrecision": 0.3693905893042607,
+                  "top3Recall": 0.4,
+                  "races": 85
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6065359477124184,
+                  "averagePrecision": 0.3693905893042607,
+                  "top3Recall": 0.4,
+                  "races": 85
+                },
+                "zeroHistoryRate": 0.4136008918617614,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.1372549019607843,
+                  "pairedRaceBootstrap95": [
+                    -0.19607843137254904,
+                    -0.08235294117647057
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6925416895730254,
+                  "averagePrecision": 0.45615875611128626,
+                  "top3Recall": 0.4862745098039215,
+                  "races": 85
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6925416895730254,
+                  "averagePrecision": 0.45615875611128626,
+                  "top3Recall": 0.4862745098039215,
+                  "races": 85
+                },
+                "zeroHistoryRate": 0.09587513935340022,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.05098039215686275,
+                  "pairedRaceBootstrap95": [
+                    -0.10980392156862744,
+                    0.007843137254901955
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.08627450980392155,
+                  "pairedRaceBootstrap95": [
+                    0.0392156862745098,
+                    0.13333333333333333
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        },
+        "seoul_busan": {
+          "status": "evaluated",
+          "trainingRaces": 1545,
+          "candidateCutoff": "2026-11-29",
+          "trainingDaysByTrack": {
+            "1": 131,
+            "3": 21
+          },
+          "byTrack": {
+            "1": {
+              "testDays": 8,
+              "races": 85,
+              "marketRaces": 85,
+              "market": {
+                "rocAuc": 0.7560228452751817,
+                "averagePrecision": 0.4932745503737997,
+                "top3Recall": 0.5372549019607843,
+                "races": 85
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.6065359477124184,
+                  "averagePrecision": 0.3693905893042607,
+                  "top3Recall": 0.4,
+                  "races": 85
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6065359477124184,
+                  "averagePrecision": 0.3693905893042607,
+                  "top3Recall": 0.4,
+                  "races": 85
+                },
+                "zeroHistoryRate": 0.4136008918617614,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.1372549019607843,
+                  "pairedRaceBootstrap95": [
+                    -0.19607843137254904,
+                    -0.08235294117647057
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.68609125893348,
+                  "averagePrecision": 0.4437508634626415,
+                  "top3Recall": 0.47058823529411764,
+                  "races": 85
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.68609125893348,
+                  "averagePrecision": 0.4437508634626415,
+                  "top3Recall": 0.47058823529411764,
+                  "races": 85
+                },
+                "zeroHistoryRate": 0.08472686733556299,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.06666666666666667,
+                  "pairedRaceBootstrap95": [
+                    -0.12549019607843137,
+                    -0.007843137254901959
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.07058823529411763,
+                  "pairedRaceBootstrap95": [
+                    0.02352941176470588,
+                    0.11764705882352944
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            },
+            "3": {
+              "testDays": 8,
+              "races": 69,
+              "marketRaces": 69,
+              "market": {
+                "rocAuc": 0.7756445851148499,
+                "averagePrecision": 0.5317725826760976,
+                "top3Recall": 0.5507246376811594,
+                "races": 69
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.6090056823440131,
+                  "averagePrecision": 0.4271331201502532,
+                  "top3Recall": 0.4251207729468599,
+                  "races": 69
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6090056823440131,
+                  "averagePrecision": 0.4271331201502532,
+                  "top3Recall": 0.4251207729468599,
+                  "races": 69
+                },
+                "zeroHistoryRate": 0.9849108367626886,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.12560386473429952,
+                  "pairedRaceBootstrap95": [
+                    -0.18357487922705315,
+                    -0.07246376811594202
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6990023506765136,
+                  "averagePrecision": 0.4524112404823377,
+                  "top3Recall": 0.48309178743961356,
+                  "races": 69
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6990023506765136,
+                  "averagePrecision": 0.4524112404823377,
+                  "top3Recall": 0.48309178743961356,
+                  "races": 69
+                },
+                "zeroHistoryRate": 0.18655692729766804,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.06763285024154589,
+                  "pairedRaceBootstrap95": [
+                    -0.12077294685990336,
+                    -0.014492753623188406
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.05797101449275362,
+                  "pairedRaceBootstrap95": [
+                    0.004830917874396133,
+                    0.11594202898550723
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        },
+        "jeju": {
+          "status": "evaluated",
+          "trainingRaces": 463,
+          "candidateCutoff": "2026-11-28",
+          "trainingDaysByTrack": {
+            "2": 63
+          },
+          "byTrack": {
+            "2": {
+              "testDays": 9,
+              "races": 58,
+              "marketRaces": 58,
+              "market": {
+                "rocAuc": 0.7519349621671577,
+                "averagePrecision": 0.5249214282434571,
+                "top3Recall": 0.528735632183908,
+                "races": 58
+              },
+              "evidenceStatus": "retrospective",
+              "incumbent": {
+                "allRaces": {
+                  "rocAuc": 0.5883006988967827,
+                  "averagePrecision": 0.386931936912314,
+                  "top3Recall": 0.40804597701149425,
+                  "races": 58
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.5883006988967827,
+                  "averagePrecision": 0.386931936912314,
+                  "top3Recall": 0.40804597701149425,
+                  "races": 58
+                },
+                "zeroHistoryRate": 1.0,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.1206896551724138,
+                  "pairedRaceBootstrap95": [
+                    -0.1954022988505747,
+                    -0.04008620689655184
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              },
+              "retrained": {
+                "allRaces": {
+                  "rocAuc": 0.6445012418413909,
+                  "averagePrecision": 0.4340283498243017,
+                  "top3Recall": 0.4655172413793102,
+                  "races": 58
+                },
+                "matchedMarket": {
+                  "rocAuc": 0.6445012418413909,
+                  "averagePrecision": 0.4340283498243017,
+                  "top3Recall": 0.4655172413793102,
+                  "races": 58
+                },
+                "zeroHistoryRate": 0.08916083916083917,
+                "deltaAgainstMarket": {
+                  "top3RecallDelta": -0.0632183908045977,
+                  "pairedRaceBootstrap95": [
+                    -0.12083333333333333,
+                    0.005747126436781607
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                },
+                "deltaAgainstIncumbent": {
+                  "top3RecallDelta": 0.05747126436781608,
+                  "pairedRaceBootstrap95": [
+                    -0.028735632183908053,
+                    0.13793103448275862
+                  ],
+                  "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "promoted": false,
+  "limitations": [
+    "Retrospective results CSV: pre-race availability timestamps are absent; no live-pre-race validation claim.",
+    "Roster contains retained finishers after export exclusions; field size and evaluation population may use post-race selection.",
+    "Result-API odds are treated as post-close reference, not a timestamp-matched executable price or model input.",
+    "History uses strictly earlier race dates, not verified historical publication timestamps; late corrections remain possible.",
+    "Service person histories use unscoped names; same-name and cross-track collisions remain possible.",
+    "Service histories are frozen for both incumbent and candidate at each training cutoff.",
+    "Ties use canonical KRA horse ID, not CSV finishing order; live database IDs can differ.",
+    "This is retrospective; no pre-period validation bundle was found and no confirmatory final-test claim is made.",
+    "Candidate weights are never trained on test dates. No tuning or automatic promotion."
+  ],
+  "codeHashes": {
+    "evaluate_service.py": "8a7cabb559e42a80411ca38af7fe646b7097cae80945852d57e2891747165ba6",
+    "app.py": "8103017a270dc98c3b1e2e88f707b5c073df735f33dfac61bc0034aa61480039",
+    "evaluate_extended.py": "21f15725511c8623b3c60022e985b4e1c15fbea2d4bd885df5da5c978e3f68eb",
+    "train_real.py": "0b0243ea361d5c108eace12d92b7873d0dfc9ab3d70cfcf9968b4b94fdd20da4",
+    "experiment.py": "3cdf2ba604b47108152c9040594549f87f0b82faa78f5a30714d1d5252194b6b"
+  },
+  "environment": {
+    "python": "3.12.16 (main, Nov 11 2026, 00:15:59) [Clang 23.1.3 ]",
+    "packages": {
+      "numpy": "2.2.6",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.18.1",
+      "joblib": "1.5.1",
+      "threadpoolctl": "3.7.0",
+      "fastapi": "0.115.12",
+      "pydantic": "2.11.5"
+    }
+  },
+  "priorJejuCandidateDiagnostic": {
+    "kind": "retrospective_diagnostic_not_frozen_final",
+    "window": {
+      "start": "2026-12-01",
+      "endExclusive": "2027-01-01",
+      "cohorts": {
+        "jeju": {
+          "status": "evaluated",
+          "trainingDays": 61,
+          "testDays": 8,
+          "trainingRaces": 450,
+          "testRaces": 51,
+          "trainingDaysByTrack": {
+            "2": 61
+          },
+          "testDaysByTrack": {
+            "2": 8
+          },
+          "byTrack": {
+            "2": {
+              "races": 51,
+              "marketRaces": 51,
+              "market": {
+                "rocAuc": 0.762954847650617,
+                "averagePrecision": 0.5332403018457991,
+                "top3Recall": 0.5359477124183006,
+                "races": 51
+              },
+              "variants": {
+                "combined": {
+                  "allRaces": {
+                    "rocAuc": 0.6739329924902149,
+                    "averagePrecision": 0.4854625615228012,
+                    "top3Recall": 0.49019607843137253,
+                    "races": 51
+                  },
+                  "matchedMarket": {
+                    "rocAuc": 0.6739329924902149,
+                    "averagePrecision": 0.4854625615228012,
+                    "top3Recall": 0.49019607843137253,
+                    "races": 51
+                  },
+                  "deltaAgainstMarket": {
+                    "top3RecallDelta": -0.0457516339869281,
+                    "pairedRaceBootstrap95": [
+                      -0.1241830065359477,
+                      0.0326797385620915
+                    ],
+                    "note": "Descriptive race bootstrap; no multiple-comparison correction, temporal dependence not modeled."
+                  },
+                  "deltaAgainstBase": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": [
+      "Retrospective results CSV: pre-race availability timestamps are absent; no live-pre-race validation claim.",
+      "Roster contains retained finishers after export exclusions; field size and evaluation population may use post-race selection.",
+      "Result-API odds are treated as post-close reference, not a timestamp-matched executable price or model input.",
+      "History uses strictly earlier race dates, not verified historical publication timestamps; late corrections remain possible.",
+      "Person identities use names scoped by track; transfers are split and same-name people may still collide.",
+      "Histories update from earlier test dates; model weights stay fixed. Service histories are currently frozen instead.",
+      "Scores are not calibrated probabilities; no profit claim, significance claim or automatic model promotion."
+    ],
+    "promoted": false
+  },
+  "operatingContext": {
+    "artifactSource": "existing stopped keiba-ml-1 container; not restarted",
+    "noFrozenValidationBundleFoundInCurrentOperatingKraDirectory": true,
+    "collectionAuditComplete": true,
+    "newDatabaseRaces": 305,
+    "newCsvRaces": 301,
+    "additionalApiCalls": 0,
+    "serviceModelReplaced": false
+  },
+  "decision": {
+    "recommendation": "do_not_replace_now",
+    "reviewThresholdChecks": [
+      {
+        "start": "2026-11-16",
+        "cohort": "seoul",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-11-16",
+        "cohort": "seoul_busan",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-11-16",
+        "cohort": "seoul_busan",
+        "track": "3",
+        "passed": false
+      },
+      {
+        "start": "2026-11-16",
+        "cohort": "jeju",
+        "track": "2",
+        "passed": false
+      },
+      {
+        "start": "2026-10-04",
+        "cohort": "seoul",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-10-04",
+        "cohort": "seoul_busan",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-10-04",
+        "cohort": "seoul_busan",
+        "track": "3",
+        "passed": false
+      },
+      {
+        "start": "2026-10-04",
+        "cohort": "jeju",
+        "track": "2",
+        "passed": false
+      },
+      {
+        "start": "2026-11-03",
+        "cohort": "seoul",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-11-03",
+        "cohort": "seoul_busan",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-11-03",
+        "cohort": "seoul_busan",
+        "track": "3",
+        "passed": false
+      },
+      {
+        "start": "2026-11-03",
+        "cohort": "jeju",
+        "track": "2",
+        "passed": false
+      },
+      {
+        "start": "2026-12-03",
+        "cohort": "seoul",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-12-03",
+        "cohort": "seoul_busan",
+        "track": "1",
+        "passed": false
+      },
+      {
+        "start": "2026-12-03",
+        "cohort": "seoul_busan",
+        "track": "3",
+        "passed": false
+      },
+      {
+        "start": "2026-12-03",
+        "cohort": "jeju",
+        "track": "2",
+        "passed": false
+      }
+    ],
+    "allComparableWindowsPassed": false,
+    "staleHistoryMaintenanceNeeded": true,
+    "currentModelValidatedForProduction": false,
+    "reason": "Retraining improves over the stale incumbent, but matched-market threshold is not met and no prospective frozen final bundle was found.",
+    "promoted": false
+  }
+}
