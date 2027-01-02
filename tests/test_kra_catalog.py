@@ -41,6 +41,15 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(15000000 < pid < 16000000, name)
         self.assertEqual(kc.REGISTRY['race-result'][0], 'API214_1/RaceDetailResult_1')
 
+    def test_unrelated_catalog_endpoints_keep_their_existing_query_contract(self):
+        with mock.patch.object(kc, 'build_opener') as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value = ITEMS.encode()
+            kc.request_page('TestOnlyKey1234567890', 'horse-info', {'hr_no': '039092'}, 1, 100)
+            request = factory.return_value.open.call_args.args[0]
+            params = parse_qs(urlsplit(request.full_url).query)
+            self.assertIn('ServiceKey', params)
+            self.assertNotIn('_type', params)
+
     def test_parses_item_list_and_flat_body(self):
         total, rows, page, size = kc.parse_page(ITEMS)
         self.assertEqual((total, page, size, len(rows)), (2, 1, 100, 2))

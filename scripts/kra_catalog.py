@@ -74,7 +74,10 @@ def request_page(key, api, params, page, size):
     missing = [name for name in required if name not in params]
     if missing:
         raise KraError('필수 조건이 빠졌습니다: ' + ', '.join(missing))
-    query = urlencode({key_name: key, 'numOfRows': size, 'pageNo': page, '_type': 'xml', **params})
+    query_params = {key_name: key, 'numOfRows': size, 'pageNo': page, **params}
+    if api in ('race-result', 'ai-race-result'):
+        query_params['_type'] = 'xml'
+    query = urlencode(query_params)
     req = Request(BASE + path + '?' + query, headers={'Accept': 'application/xml'})
     return fetch_xml(req, key, build_opener(NoRedirect()))
 
