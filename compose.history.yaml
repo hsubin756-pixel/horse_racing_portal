@@ -1,0 +1,10 @@
+# Opt-in: the paths must be prepared with pin_real_model.py/history_store.py first.
+# Code can be rebuilt while these read-only weight artifacts remain unchanged.
+services:
+  ml:
+    environment:
+      REAL_MODEL_ROOT: /data/model
+      REAL_HISTORY_ROOT: /data/history
+    volumes:
+      - ./.runtime/kra/model-weights:/data/model:ro
+      - ./.runtime/kra/model-history:/data/history:ro

@@ -73,6 +73,9 @@ test('real-data race: model info, market baseline and stored-history notes are s
   await page.getByRole('button',{name:'출주마 예측 점수 계산 ↗'}).click();
   await expect(page.locator('.score-row')).toHaveCount(2);
   await expect(page.locator('.model-info')).toContainText(health.realDataModel.cutoffDate);
+  await expect(page.locator('.model-scope')).toContainText('서울 실험 예측 지원');
+  await expect(page.locator('.model-scope')).toContainText('제주 미지원');
+  await expect(page.locator('.model-info')).toContainText('전적 이력 기준일');
   const table=page.getByRole('region',{name:'모델 홀드아웃 지표'});
   await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(table).toContainText('이 모델(시장 정보 없음)');
@@ -86,6 +89,19 @@ test('real-data race: model info, market baseline and stored-history notes are s
  }finally{
   execFileSync('python3',['../tests/kra_browser_fixture.py','clean',String(raceId)]);
  }
+});
+
+test('unsupported Jeju race shows support scope and disables calculation',async({page,request})=>{
+ const health=await request.get(ML+'/health').then(r=>r.json()).catch(()=>null);
+ test.skip(!health?.realDataModel||health.realDataModel.supportedMeets.includes('2'),'서울 단독 실험 모델에서 검증');
+ const {raceId}=JSON.parse(execFileSync('python3',['../tests/kra_browser_fixture.py','create','제주'],{encoding:'utf8'}));
+ try{
+  await login(page,request,'predict-jeju-unsupported');
+  await openPrediction(page,request,raceId);
+  await expect(page.getByRole('status')).toContainText('예측 점수를 제공하지 않습니다');
+  await expect(page.getByRole('button',{name:'출주마 예측 점수 계산 ↗'})).toBeDisabled();
+  await expect(page.locator('.score-row')).toHaveCount(0);
+ }finally{execFileSync('python3',['../tests/kra_browser_fixture.py','clean',String(raceId),'제주']);}
 });
 
 test('prediction page fits a phone viewport before and after calculating',async({page,request})=>{

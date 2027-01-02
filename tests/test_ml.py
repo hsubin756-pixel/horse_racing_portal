@@ -44,5 +44,20 @@ class PredictionTests(unittest.TestCase):
    self.assertEqual(s,503);self.assertIn('실제 데이터 모델이 아직 준비되지 않았습니다',d['message'] if isinstance(d,dict) else str(d));return
   self.assertEqual(s,200);self.assertEqual(d['modelKind'],'real_data_experiment');self.assertIn('시장 정보',d['disclaimer'])
   self.assertEqual(d['info']['cutoffDate'],health['realDataModel']['cutoffDate']);self.assertIn('rocAuc',d['info']['holdoutMetrics'])
+  self.assertIn('historyCutoffDate',d['info']);self.assertIn('modelVersion',d['info'])
   _,detail=request('/races/%d'%race_id);self.assertEqual(len(d['scores']),len([e for e in detail['entries'] if e['status'] not in ('SCRATCHED','DISQUALIFIED','DNF','VOID')]))
   scores=[x['score'] for x in d['scores']];self.assertEqual(scores,sorted(scores,reverse=True));self.assertTrue(all(x['knownStarts'] is not None and x['knownStarts']>=0 for x in d['scores']))
+
+ def test_public_scope_and_unsupported_racecourse(self):
+  s,scope=request('/races/prediction-model');self.assertEqual(s,200)
+  self.assertEqual(scope['supportedMeets'],['1'])
+  fixture=Path(__file__).resolve().parent/'kra_browser_fixture.py'
+  created=subprocess.run([sys.executable,str(fixture),'create','제주'],capture_output=True,text=True,check=True)
+  race_id=json.loads(created.stdout)['raceId']
+  user={'email':uuid.uuid4().hex+'@example.test','password':'ML-test-password-123','nickname':'미지원 검사'}
+  request('/auth/register','POST',user);_,auth=request('/auth/login','POST',user)
+  try:
+   s,d=request('/races/%d/prediction'%race_id,'POST',token=auth['token'])
+   self.assertEqual(s,400);self.assertIn('지원하지 않는 경마장',d['message'])
+  finally:
+   subprocess.run([sys.executable,str(fixture),'clean',str(race_id),'제주'],check=True,capture_output=True)

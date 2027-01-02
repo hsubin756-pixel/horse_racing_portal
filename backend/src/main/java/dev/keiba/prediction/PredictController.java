@@ -15,4 +15,9 @@ class PredictController {
     Object predict(@PathVariable Long id) {
         return service.predict(id);
     }
+
+    @GetMapping("/api/races/prediction-model")
+    Object modelInfo() {
+        return service.modelInfo();
+    }
 }
