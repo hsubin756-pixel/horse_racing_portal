@@ -66,7 +66,8 @@ def train(paths, provenance, output=ROOT):
     cutoff = str(max(dates))
     report = {'modelKind': 'real_data_experiment', 'features': columns, 'provenanceDeclaredByOperator': provenance, 'rightsVerifiedByTool': False,
               'dataFiles': [{'path': Path(p).name, 'sha256': hashlib.sha256(Path(p).read_bytes()).hexdigest()} for p in paths],
-              'trainingRows': int(len(y)), 'trainingRaces': len(races), 'firstDate': str(min(dates)), 'cutoffDate': cutoff, 'seed': 42,
+              'trainingRows': int(len(y)), 'trainingRaces': len(races), 'trainingMeets': sorted({k.split(':')[0] for k in races}),
+              'firstDate': str(min(dates)), 'cutoffDate': cutoff, 'seed': 42,
               'holdoutMetrics': holdout['results'][FEATURE_SET]['metrics'] if holdout else None,
               'marketBaselineMetrics': holdout['results']['market_only_rank_by_win_odds']['metrics'] if holdout else None,
               'holdoutStartDate': holdout['holdoutStartDate'] if holdout else None,

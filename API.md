@@ -1,5 +1,8 @@
 # REST API v1
 기본 경로 /api. JSON. 오류는 {message}. 인증은 Authorization: Bearer <token>.
+
+예측 모델의 지원 범위와 독립 이력: `GET /races/prediction-model`은 공개이며 `modelVersion`, 가중치 `cutoffDate`, `historyCutoffDate`, `historyVersion`, `supportedMeets`, 경마장별 `support`를 반환합니다. 현재 서울 단독 실험 모델은 서울만 지원합니다. 인증된 `POST /races/{id}/prediction`은 같은 메타데이터를 `info`에 포함하고 미지원 경마장은 400, 손상/누락된 독립 이력은 503으로 거부합니다. 자세한 의미와 운영은 [ML_HISTORY](docs/ML_HISTORY.md)를 따릅니다.
+
 | 메서드 / 경로 | 입력 / 결과 | 인증 |
 |---|---|---|
 | GET /horses | q, page(0부터), sort(name/sex/birthDate), direction(asc/desc). 20건 Page | 공개 |

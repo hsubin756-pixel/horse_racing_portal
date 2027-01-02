@@ -39,7 +39,7 @@ class RealModelTests(unittest.TestCase):
             real = service.load_real(root)
             with mock.patch.object(service, 'load_real', return_value=real), TestClient(service.app) as client:
                 self.assertEqual(client.get('/health').json()['realDataModel']['cutoffDate'], '2025-08-31')
-                body = {'raceDate': '2025-10-01', 'distance': 1400, 'horses': [
+                body = {'meet': '1', 'raceDate': '2025-10-01', 'distance': 1400, 'horses': [
                     {'horseId': 41, 'kraId': '0000001', 'jockey': 'J1', 'trainer': 'T1', 'carriedWeight': 55.5, 'bodyWeight': 500, 'gate': 2, 'birthDate': '2020-04-01', 'sex': '수'},
                     {'horseId': 42, 'kraId': '9999999'}]}
                 result = client.post('/predict/real', json=body).json()

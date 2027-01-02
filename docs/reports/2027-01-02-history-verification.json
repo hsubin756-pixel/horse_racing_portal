@@ -1,0 +1,60 @@
+{
+  "published": {
+    "version": "0e10ea3f753625233b3c47a8702f2ab39f5681dc633f4bbe5923e2993f759f64",
+    "modelVersion": "c9051a05290f74927eeb013d9f40b1ff930e7e7ac07051cb7c68031ad2ac6da3",
+    "historyCutoffDate": "2026-12-27",
+    "supportedMeets": [
+      "1"
+    ],
+    "races": 1454,
+    "weightsChanged": false
+  },
+  "policy": {
+    "modelSha256": "c9051a05290f74927eeb013d9f40b1ff930e7e7ac07051cb7c68031ad2ac6da3",
+    "trainingMeets": [
+      "1"
+    ],
+    "artifactHashes": {
+      "real-model.joblib": "c9051a05290f74927eeb013d9f40b1ff930e7e7ac07051cb7c68031ad2ac6da3",
+      "real-model-report.json": "3b769a9977aa9fd8482ff190193be6060f5d8d7d48441598d70eb0bba0538116",
+      "real-history.json": "04c858190bd981d4c90589c0c0fddbe68de975c4c8aa58aec5ccea1b94af1768"
+    }
+  },
+  "modelInfo": {
+    "modelVersion": "c9051a05290f74927eeb013d9f40b1ff930e7e7ac07051cb7c68031ad2ac6da3",
+    "cutoffDate": "2025-12-28",
+    "historyCutoffDate": "2026-12-27",
+    "historyVersion": "0e10ea3f753625233b3c47a8702f2ab39f5681dc633f4bbe5923e2993f759f64",
+    "supportedMeets": [
+      "1"
+    ],
+    "support": [
+      {
+        "meet": "1",
+        "venue": "서울",
+        "supported": true
+      },
+      {
+        "meet": "2",
+        "venue": "제주",
+        "supported": false
+      },
+      {
+        "meet": "3",
+        "venue": "부산경남",
+        "supported": false
+      }
+    ]
+  },
+  "functionalRace": "1:20261227:9",
+  "starters": 11,
+  "oldKnownStartsTotal": 51,
+  "newKnownStartsTotal": 81,
+  "unsupportedStatus": {
+    "2": 400,
+    "3": 400
+  },
+  "additionalApiCalls": 0,
+  "serviceRestarted": false,
+  "verification": "isolated in-process TestClient using actual trusted weights and collected CSVs; not live deployed UI"
+}

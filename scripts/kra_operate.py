@@ -177,6 +177,13 @@ def run(args):
                            'tasks': len(tasks), 'siteCompleted': site, 'trainingCompleted': training,
                            'heldTasks': held, 'callsAfter': after['calls'],
                            'callsThisRun': after['calls'] - before['calls'], 'exitCode': result})
+            model_root = root / '.runtime/kra/model-weights'
+            if not args.prepare_only and status['status'] == 'complete' and (model_root / 'real-model-policy.json').is_file():
+                # Stdlib-only publication. No training, extra provider calls or weight writes.
+                sys.path.insert(0, str(root / 'ml'))
+                from history_store import publish
+                files = sorted((root / 'ml/data').glob('*.csv')) + sorted((sync.STATE / 'training').glob('*.csv'))
+                status['historyRefresh'] = publish(model_root, files, root / '.runtime/kra/model-history', now.date())
             print(json.dumps(status, ensure_ascii=False), flush=True)
             return result
     except Exception as exc:

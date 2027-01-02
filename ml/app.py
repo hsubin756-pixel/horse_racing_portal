@@ -1,25 +1,27 @@
 from pathlib import Path
 from contextlib import asynccontextmanager
-import json,joblib
+import json,joblib,os
 from fastapi import FastAPI
 from pydantic import BaseModel,Field,model_validator
 from datetime import date
 import math
 from fastapi import HTTPException
 from evaluate_extended import SETS, SEX, PRIOR_TOP3
+from history_store import policy, load_active, NAMES
 ROOT=Path(__file__).resolve().parent
 REAL_FILES=('real-model.joblib','real-history.json','real-model-report.json')
 def load_real(root):
  # Optional real-data experiment artifacts produced by train_real.py from ml/data/; absent means synthetic only.
  if not all((root/name).exists() for name in REAL_FILES): return None
  history=json.loads((root/'real-history.json').read_text(encoding='utf-8'))
- return {'model':joblib.load(root/'real-model.joblib'),'history':history,'report':json.loads((root/'real-model-report.json').read_text(encoding='utf-8'))}
+ report=json.loads((root/'real-model-report.json').read_text(encoding='utf-8'))
+ return {'model':joblib.load(root/'real-model.joblib'),'history':history,'report':report,**policy(root,report)}
 @asynccontextmanager
 async def lifespan(app):
  # Only load our locally generated trusted artifacts, never an uploaded pickle.
  app.state.model=joblib.load(ROOT/'model.joblib')
  app.state.report=json.loads((ROOT/'model-report.json').read_text())
- app.state.real=load_real(ROOT)
+ app.state.real=load_real(Path(os.environ.get('REAL_MODEL_ROOT',str(ROOT))))
  yield
 app=FastAPI(title='Keiba prediction experiments',version='0.2.0',lifespan=lifespan)
 class HorseFeatures(BaseModel):
@@ -37,7 +39,27 @@ class PredictRequest(BaseModel):
 @app.get('/health')
 def health():
  real=app.state.real
- return {'status':'ok','modelKind':'synthetic_experiment','realDataModel':None if real is None else {'modelKind':'real_data_experiment','cutoffDate':real['history']['cutoffDate']}}
+ return {'status':'ok','modelKind':'synthetic_experiment','realDataModel':None if real is None else {'modelKind':'real_data_experiment','cutoffDate':real['report']['cutoffDate'],'supportedMeets':real['supportedMeets']}}
+
+def current_real():
+ real=app.state.real
+ if real is None: raise HTTPException(status_code=503,detail='real data model not available')
+ folder=os.environ.get('REAL_HISTORY_ROOT')
+ if not folder: return real,'embedded'
+ try:
+  snapshot,version=load_active(folder,real['modelVersion'])
+  if snapshot['supportedMeets']!=real['supportedMeets']: raise ValueError('History scope differs')
+  return {**real,'history':snapshot['history']},version
+ except (ValueError,OSError,KeyError,TypeError):
+  raise HTTPException(status_code=409,detail='validated history unavailable') from None
+
+@app.get('/models/real')
+def model_info():
+ real,version=current_real()
+ return {'modelVersion':real['modelVersion'],'cutoffDate':real['report']['cutoffDate'],
+  'historyCutoffDate':real['history']['cutoffDate'],'historyVersion':version,
+  'supportedMeets':real['supportedMeets'],
+  'support':[{'meet':m,'venue':name,'supported':m in real['supportedMeets']} for m,name in NAMES.items()]}
 class RealHorse(BaseModel):
  horseId:int=Field(gt=0)
  kraId:str=Field(pattern=r'^\d{1,16}$')
@@ -49,6 +71,7 @@ class RealHorse(BaseModel):
  jockey:str|None=Field(default=None,max_length=100)
  trainer:str|None=Field(default=None,max_length=100)
 class RealRequest(BaseModel):
+ meet:str|None=Field(default=None,pattern=r'^[123]$')
  raceDate:date
  distance:int=Field(ge=400,le=10000)
  horses:list[RealHorse]=Field(min_length=1,max_length=100)
@@ -72,12 +95,15 @@ def real_features(real,body):
  return rows,known
 @app.post('/predict/real')
 def predict_real(body:RealRequest):
- real=app.state.real
- if real is None: raise HTTPException(status_code=503,detail='real data model not available')
+ real,version=current_real()
+ if body.meet not in real['supportedMeets']:
+  raise HTTPException(status_code=400,detail='unsupported racecourse for this model')
  x,known=real_features(real,body)
  scores=real['model'].predict_proba(x)[:,1]
  report=real['report']
- return {'modelKind':'real_data_experiment','cutoffDate':real['history']['cutoffDate'],'firstDate':report.get('firstDate'),'trainingRaces':report.get('trainingRaces'),
+ return {'modelKind':'real_data_experiment','cutoffDate':report['cutoffDate'],
+  'modelVersion':real['modelVersion'],'historyCutoffDate':real['history']['cutoffDate'],'historyVersion':version,
+  'supportedMeets':real['supportedMeets'],'firstDate':report.get('firstDate'),'trainingRaces':report.get('trainingRaces'),
   'holdoutMetrics':report.get('holdoutMetrics'),'marketBaselineMetrics':report.get('marketBaselineMetrics'),
   'scores':sorted([{'horseId':h.horseId,'score':float(s),'knownStarts':k} for h,s,k in zip(body.horses,scores,known)],key=lambda r:(-r['score'],r['horseId']))}
 @app.post('/predict')

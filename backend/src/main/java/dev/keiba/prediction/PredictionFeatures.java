@@ -49,6 +49,10 @@ class PredictionFeatures {
             names.put(horse.getId(), horse.getName());
         }
         if (race.getSource() != null && race.getSource().startsWith("KRA_")) {
+            String meet = Map.of("서울", "1", "제주", "2", "부산경남", "3").get(race.getVenue() == null ? "" : race.getVenue());
+            if (meet == null) {
+                throw new ApiException(400, "현재 실험 모델의 지원 범위에서 확인할 수 없는 경마장입니다.");
+            }
             var horses = new ArrayList<PredictService.RealHorse>();
             for (var entry : starters) {
                 var horse = org.hibernate.Hibernate.unproxy(entry.getHorse(), Horse.class);
@@ -77,7 +81,9 @@ class PredictionFeatures {
                 Map.copyOf(names),
                 List.of(),
                 true,
-                new PredictService.RealRequest(race.getRaceDate().toString(), race.getDistance(), horses)
+                new PredictService.RealRequest(
+                    meet,
+                    race.getRaceDate().toString(), race.getDistance(), horses)
             );
         }
         var past = entries.pastForHorses(names.keySet(), race.getRaceDate());

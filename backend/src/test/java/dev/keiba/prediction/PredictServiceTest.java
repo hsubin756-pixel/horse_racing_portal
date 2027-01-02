@@ -23,6 +23,10 @@ class PredictServiceTest {
     }
 
     PredictService.Prediction call(String response, long delay, Long raceId) throws Exception {
+        return call(response, delay, raceId, 200);
+    }
+
+    PredictService.Prediction call(String response, long delay, Long raceId, int status) throws Exception {
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/predict", exchange -> {
             lastRequest = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -35,7 +39,7 @@ class PredictServiceTest {
             }
             byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.sendResponseHeaders(status, bytes.length);
             try (var output = exchange.getResponseBody()) {
                 output.write(bytes);
             }
@@ -57,6 +61,7 @@ class PredictServiceTest {
                     List.of(),
                     true,
                     new PredictService.RealRequest(
+                        "1",
                         "2022-02-20",
                         1200,
                         List.of(
@@ -107,7 +112,7 @@ class PredictServiceTest {
     @Test
     void realRacesUseTheRealDataEndpointAndCarryModelInfo() throws Exception {
         var ok = call(
-            "{\"modelKind\":\"real_data_experiment\",\"cutoffDate\":\"2025-12-28\",\"firstDate\":\"2025-01-04\",\"trainingRaces\":1018,\"holdoutMetrics\":{\"rocAuc\":0.738},\"marketBaselineMetrics\":{\"rocAuc\":0.791},\"scores\":[{\"horseId\":1,\"score\":0.4,\"knownStarts\":3}]}",
+            ("{\"modelKind\":\"real_data_experiment\",\"cutoffDate\":\"2025-12-28\",\"firstDate\":\"2025-01-04\",\"trainingRaces\":1018,\"holdoutMetrics\":{\"rocAuc\":0.738},\"marketBaselineMetrics\":{\"rocAuc\":0.791},\"modelVersion\":\"%s\",\"historyCutoffDate\":\"2027-01-01\",\"historyVersion\":\"embedded\",\"supportedMeets\":[\"1\"],\"scores\":[{\"horseId\":1,\"score\":0.4,\"knownStarts\":3}]}").formatted("a".repeat(64)),
             0,
             9L
         );
@@ -118,6 +123,8 @@ class PredictServiceTest {
         assertEquals("real_data_experiment", ok.modelKind());
         assertEquals(3, ok.scores().getFirst().knownStarts());
         assertEquals("2025-12-28", ok.info().cutoffDate());
+        assertEquals("2027-01-01", ok.info().historyCutoffDate());
+        assertEquals(List.of("1"), ok.info().supportedMeets());
         assertEquals(0.738, ok.info().holdoutMetrics().get("rocAuc"));
         assertTrue(ok.disclaimer().contains("시장 정보"));
         for (String body : List.of(
@@ -127,6 +134,14 @@ class PredictServiceTest {
             assertEquals(503, assertThrows(ApiException.class, () -> call(body, 0, 9L)).status());
         }
         assertNull(call("{\"modelKind\":\"synthetic_experiment\",\"scores\":[{\"horseId\":1,\"score\":0.25}]}").info());
+    }
+
+    @Test
+    void unsupportedTracksAndBrokenHistoryAreNotReturnedAsScores() {
+        assertEquals(400, assertThrows(ApiException.class, () -> call("{}", 0, 9L, 400)).status());
+        var history = assertThrows(ApiException.class, () -> call("{}", 0, 9L, 409));
+        assertEquals(503, history.status());
+        assertTrue(history.getMessage().contains("전적 이력"));
     }
 
     @Test
