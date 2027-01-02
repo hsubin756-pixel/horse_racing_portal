@@ -279,23 +279,6 @@ public class CatalogService {
         );
     }
 
-    PageView<RaceView> races(String q, LocalDate date, int page) {
-        if (page < 0 || page > 100000 || q.length() > 150) {
-            throw new ApiException(400, "검색 조건을 확인하세요.");
-        }
-        var p = races.search(
-            q,
-            date,
-            PageRequest.of(page, 20, Sort.by(Sort.Direction.DESC, "raceDate").and(Sort.by("id")))
-        );
-        return new PageView<>(
-            p.getContent().stream().map(this::view).toList(),
-            p.getNumber(),
-            p.getTotalPages(),
-            p.getTotalElements()
-        );
-    }
-
     RaceDetail race(Long id) {
         return new RaceDetail(
             view(requireRace(id)),
