@@ -1,5 +1,12 @@
 # 실제 검증 기록
 
+## 2027-01-02 실제 Windows 예약 복구
+
+- 실제 사용자/Interactive 예약 진단에서 원래 WSL 인자는 0xFFFFFFFF, 캡처한 WSL 출력은 WSL_E_DISTRO_NOT_FOUND였습니다. 같은 계정/경로에서 배포판·Linux 경로의 불필요한 따옴표 제거 후 예약 무호출 검사가 0으로 종료했습니다.
+- 새 실행기의 Docker/DB 준비 → WSL → 운영 모듈 → 계획 준비 전체 경로를 실제 작업 스케줄러에서 `PrepareOnly=true`, `CollectionStatus=prepared`, 종료 0으로 확인했습니다. 이는 API 수집 완료 검사가 아닙니다.
+- 실제 수집 예약은 DB healthy 이후 API 연결 시간초과로 1회 후 실패했고, 제한 진단은 API214_1 원래 ServiceKey 표기/공식 serviceKey 표기 및 API155에서 HTTP 504를 확인했습니다. DNS/TCP/TLS만의 별도 검사는 정상입니다. 총 호출 예약은 4회이며 데이터 보충은 아직 완료되지 않았습니다.
+- 호출 장부 재시작/모드 간 합계·날짜 변경·변조된 합계/상한 변경 거부·한도 도달 전 차단·완료/보류/미수집 구분 **5건**을 로컬 Python 3.12에서 통과했습니다. PowerShell 설치기/실행기의 구문 검사도 통과했습니다. 전체 CI는 후속 기록으로 추가합니다.
+
 ## 2027-01-02 검색 필터·홈 구분
 
 - 로컬 Windows/Node: `npm --prefix frontend ci` 및 `npm --prefix frontend run build` 성공. 변경 Java 파일을 기존 prettier-plugin-java 형식으로 정리했고 diff 공백 오류를 검사했습니다.
