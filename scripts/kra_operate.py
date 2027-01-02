@@ -184,6 +184,8 @@ def run(args):
         status.update({'status': 'failed', 'exitCode': 1,
                        'error': str(exc) if isinstance(exc, (kra.KraError, ValueError))
                        else 'DB·Docker·경로·로컬 기록을 확인하세요.'})
+        if isinstance(exc, kra.KraTransportError):
+            status['requestFailure'] = exc.details
         if 'ledger' in locals() and 'before' in locals():
             try:
                 _, after = ledger.read()

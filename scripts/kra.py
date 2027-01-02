@@ -12,7 +12,7 @@ import time
 import warnings
 from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, unquote, urlencode
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import xml.etree.ElementTree as ET
 
@@ -21,6 +21,9 @@ STATE = ROOT / '.runtime' / 'kra'
 ENDPOINT = 'https://apis.data.go.kr/B551015/API214_1/RaceDetailResult_1'
 PAGE_SIZE = 100
 MAX_BYTES = 4 * 1024 * 1024
+# A real 100-row result took 37-42s on 2027-01-02. The old 30s socket
+# timeout discarded valid responses before the provider finished.
+REQUEST_TIMEOUT = 75
 MEETS = {'1': '서울', '2': '제주', '3': '부산경남'}
 # API214_1 실제 응답에서 확인한 약칭. 원본 행은 변경하지 않습니다.
 MEET_CODES = {name: code for code, name in MEETS.items()} | {'부경': '3'}
@@ -39,6 +42,12 @@ ERRORS = {
 
 class KraError(Exception):
     pass
+
+
+class KraTransportError(KraError):
+    def __init__(self, message, details):
+        super().__init__(message)
+        self.details = details
 
 
 def normalize_key(value):
@@ -110,20 +119,37 @@ class NoRedirect(HTTPRedirectHandler):
         raise KraError('API 주소가 리디렉션되었습니다. 인증키 전달을 중단했습니다.')
 
 
-def request_page(key, filters, page):
-    query = urlencode({'ServiceKey': key, 'numOfRows': PAGE_SIZE, 'pageNo': page, **filters})
-    req = Request(ENDPOINT + '?' + query, headers={'Accept': 'application/xml'})
+def fetch_xml(req, key, opener):
+    """One physical request, no hidden retries. Never retain a credential URL."""
+    started = time.monotonic()
+
+    def failure(kind, status=None):
+        return {'kind': kind, 'httpStatus': status,
+                'elapsedSeconds': round(time.monotonic() - started, 2),
+                'timeoutSeconds': REQUEST_TIMEOUT, 'path': urlsplit(req.full_url).path}
+
     try:
-        with build_opener(NoRedirect()).open(req, timeout=30) as response:
+        with opener.open(req, timeout=REQUEST_TIMEOUT) as response:
             data = response.read(MAX_BYTES + 1)
     except HTTPError as exc:
-        raise KraError(f'API HTTP 오류 {exc.code}. 신청 상태·제공기관 상태·네트워크를 확인하세요.') from None
-    except (URLError, TimeoutError, OSError):
-        raise KraError('API에 연결하지 못했습니다. 네트워크 또는 제공기관 상태를 확인하세요.') from None
+        raise KraTransportError(f'API HTTP 오류 {exc.code}. 응답 코드와 실행 기록을 확인하세요.',
+                                failure('http', exc.code)) from None
+    except (URLError, TimeoutError, OSError) as exc:
+        timeout = isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError)
+        details = failure('timeout' if timeout else 'connection')
+        message = (f'API 응답 대기시간을 초과했습니다(설정 {REQUEST_TIMEOUT}초).'
+                   if timeout else 'API 연결에 실패했습니다. 실행 기록과 네트워크를 확인하세요.')
+        raise KraTransportError(message, details) from None
     if len(data) > MAX_BYTES:
         raise KraError('API 응답이 허용 크기를 초과했습니다.')
     # Never persist an echoed credential, including in a nominally successful response.
     return redact(data.decode('utf-8-sig', errors='strict'), key)
+
+
+def request_page(key, filters, page):
+    query = urlencode({'serviceKey': key, 'numOfRows': PAGE_SIZE, 'pageNo': page, '_type': 'xml', **filters})
+    req = Request(ENDPOINT + '?' + query, headers={'Accept': 'application/xml'})
+    return fetch_xml(req, key, build_opener(NoRedirect()))
 
 
 def parse_page(text, page):

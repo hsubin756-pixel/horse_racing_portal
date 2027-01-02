@@ -68,7 +68,10 @@ class KraTests(unittest.TestCase):
             request = factory.return_value.open.call_args.args[0]
             self.assertEqual(urlsplit(request.full_url).scheme, 'https')
             params = parse_qs(urlsplit(request.full_url).query)
-            self.assertEqual(params['ServiceKey'], [KEY])
+            self.assertEqual(params['serviceKey'], [KEY])
+            self.assertNotIn('ServiceKey', params)
+            self.assertEqual(params['_type'], ['xml'])
+            self.assertEqual(factory.return_value.open.call_args.kwargs['timeout'], 75)
             self.assertEqual(params['rc_date'], ['20220220'])
             self.assertNotIn(KEY, raw)
             self.assertNotIn(kra.quote(KEY, safe=''), raw)
@@ -82,6 +85,24 @@ class KraTests(unittest.TestCase):
                 self.assertNotIn(KEY, str(caught.exception))
         with self.assertRaises(kra.KraError):
             kra.NoRedirect().redirect_request(None, None, 302, '', {}, 'http://elsewhere/')
+
+    def test_timeout_gateway_and_connection_failures_are_distinct_without_retries(self):
+        cases = [(TimeoutError(KEY), 'timeout', None),
+                 (URLError(TimeoutError(KEY)), 'timeout', None),
+                 (URLError(KEY), 'connection', None),
+                 (HTTPError('https://example.com/?key=' + KEY, 504, KEY, {}, None), 'http', 504)]
+        for error, kind, status in cases:
+            with self.subTest(kind=kind, error=type(error).__name__), patch.object(kra, 'build_opener') as factory:
+                factory.return_value.open.side_effect = error
+                with self.assertRaises(kra.KraTransportError) as caught:
+                    kra.request_page(KEY, FILTERS, 1)
+                details = caught.exception.details
+                self.assertEqual((details['kind'], details['httpStatus']), (kind, status))
+                self.assertEqual(details['timeoutSeconds'], 75)
+                self.assertGreaterEqual(details['elapsedSeconds'], 0)
+                self.assertEqual(details['path'], '/B551015/API214_1/RaceDetailResult_1')
+                self.assertNotIn(KEY, str(caught.exception) + json.dumps(details))
+                factory.return_value.open.assert_called_once()
 
     def test_provider_errors_invalid_xml_and_entities(self):
         for xml in [

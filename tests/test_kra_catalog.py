@@ -4,6 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import kra_catalog as kc  # noqa: E402
@@ -19,6 +20,18 @@ ERROR = '<response><header><resultCode>30</resultCode><resultMsg>KEY</resultMsg>
 
 
 class CatalogTests(unittest.TestCase):
+    def test_ai_result_requests_xml_with_shared_slow_response_timeout(self):
+        key = 'TestOnlyKey1234567890+/='
+        with mock.patch.object(kc, 'build_opener') as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value = ITEMS.encode()
+            kc.request_page(key, 'ai-race-result', {'rccrs_cd': '1', 'race_dt': '20261226'}, 1, 100)
+            call = factory.return_value.open.call_args
+            params = parse_qs(urlsplit(call.args[0].full_url).query)
+            self.assertEqual(params['serviceKey'], [key])
+            self.assertEqual(params['_type'], ['xml'])
+            self.assertEqual(params['numOfRows'], ['100'])
+            self.assertEqual(call.kwargs['timeout'], 75)
+
     def test_registry_matches_portal_catalog(self):
         self.assertEqual(len(kc.REGISTRY), 36)
         for name, (path, key_name, allowed, required, pid) in kc.REGISTRY.items():
