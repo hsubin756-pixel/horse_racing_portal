@@ -13,13 +13,12 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kra import ERRORS, MAX_BYTES, STATE, KraError, NoRedirect, load_key, private_write, redact  # noqa: E402
+from kra import ERRORS, STATE, KraError, NoRedirect, fetch_xml, load_key, private_write  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://apis.data.go.kr/B551015/'
@@ -75,18 +74,12 @@ def request_page(key, api, params, page, size):
     missing = [name for name in required if name not in params]
     if missing:
         raise KraError('필수 조건이 빠졌습니다: ' + ', '.join(missing))
-    query = urlencode({key_name: key, 'numOfRows': size, 'pageNo': page, **params})
+    query_params = {key_name: key, 'numOfRows': size, 'pageNo': page, **params}
+    if api in ('race-result', 'ai-race-result'):
+        query_params['_type'] = 'xml'
+    query = urlencode(query_params)
     req = Request(BASE + path + '?' + query, headers={'Accept': 'application/xml'})
-    try:
-        with build_opener(NoRedirect()).open(req, timeout=30) as response:
-            data = response.read(MAX_BYTES + 1)
-    except HTTPError as exc:
-        raise KraError(f'API HTTP 오류 {exc.code}. 신청 상태·제공기관 상태·네트워크를 확인하세요.') from None
-    except (URLError, TimeoutError, OSError):
-        raise KraError('API에 연결하지 못했습니다. 네트워크 또는 제공기관 상태를 확인하세요.') from None
-    if len(data) > MAX_BYTES:
-        raise KraError('API 응답이 허용 크기를 초과했습니다.')
-    return redact(data.decode('utf-8-sig', errors='strict'), key)
+    return fetch_xml(req, key, build_opener(NoRedirect()))
 
 
 def parse_page(text):

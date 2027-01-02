@@ -4,6 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import kra_catalog as kc  # noqa: E402
@@ -19,6 +20,18 @@ ERROR = '<response><header><resultCode>30</resultCode><resultMsg>KEY</resultMsg>
 
 
 class CatalogTests(unittest.TestCase):
+    def test_ai_result_requests_xml_with_shared_slow_response_timeout(self):
+        key = 'TestOnlyKey1234567890+/='
+        with mock.patch.object(kc, 'build_opener') as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value = ITEMS.encode()
+            kc.request_page(key, 'ai-race-result', {'rccrs_cd': '1', 'race_dt': '20261226'}, 1, 100)
+            call = factory.return_value.open.call_args
+            params = parse_qs(urlsplit(call.args[0].full_url).query)
+            self.assertEqual(params['serviceKey'], [key])
+            self.assertEqual(params['_type'], ['xml'])
+            self.assertEqual(params['numOfRows'], ['100'])
+            self.assertEqual(call.kwargs['timeout'], 75)
+
     def test_registry_matches_portal_catalog(self):
         self.assertEqual(len(kc.REGISTRY), 36)
         for name, (path, key_name, allowed, required, pid) in kc.REGISTRY.items():
@@ -27,6 +40,15 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(set(required) <= set(allowed), name)
             self.assertTrue(15000000 < pid < 16000000, name)
         self.assertEqual(kc.REGISTRY['race-result'][0], 'API214_1/RaceDetailResult_1')
+
+    def test_unrelated_catalog_endpoints_keep_their_existing_query_contract(self):
+        with mock.patch.object(kc, 'build_opener') as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value = ITEMS.encode()
+            kc.request_page('TestOnlyKey1234567890', 'horse-info', {'hr_no': '039092'}, 1, 100)
+            request = factory.return_value.open.call_args.args[0]
+            params = parse_qs(urlsplit(request.full_url).query)
+            self.assertIn('ServiceKey', params)
+            self.assertNotIn('_type', params)
 
     def test_parses_item_list_and_flat_body(self):
         total, rows, page, size = kc.parse_page(ITEMS)

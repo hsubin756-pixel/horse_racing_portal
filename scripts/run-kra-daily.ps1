@@ -19,16 +19,17 @@ if ($Distribution -notmatch '^[A-Za-z0-9_.-]+$' -or $ProjectPath -notmatch '^/[A
 if ($MaxCalls -lt 1 -or $MaxCalls -gt 1000 -or $DailyCap -lt 1 -or $DailyCap -gt 1000) { throw 'Invalid call cap.' }
 if ($Mode -eq 'backfill' -and ($DateFrom -notmatch '^\d{4}-\d{2}-\d{2}$' -or $DateTo -notmatch '^\d{4}-\d{2}-\d{2}$')) { throw 'Backfill dates must use YYYY-MM-DD.' }
 if ($DisableTaskOnComplete -and $DisableTaskOnComplete -notmatch '^KEIBA-KRA-Backfill-\d{8}-\d{8}$') { throw 'Unexpected completion task name.' }
+. (Join-Path $PSScriptRoot 'kra-retry.ps1')
 $folder = Join-Path $env:LOCALAPPDATA 'Keiba\logs'
 [void][IO.Directory]::CreateDirectory($folder)
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $logPath = Join-Path $folder ($stamp + '.log')
 $jsonPath = Join-Path $folder ($stamp + '.json')
 $utf8 = New-Object Text.UTF8Encoding($false)
-$record = [ordered]@{ StartedAt=(Get-Date).ToString('o'); Mode=$Mode; PrepareOnly=[bool]$PrepareOnly; Status='starting'; Phase='docker'; ExitCode=$null; LogFile=$logPath }
+$record = [ordered]@{ StartedAt=(Get-Date).ToString('o'); Mode=$Mode; PrepareOnly=[bool]$PrepareOnly; Status='starting'; Phase='docker'; ExitCode=$null; LogFile=$logPath; Attempt=0; MaxRetries=2; RetryDelaySeconds=300; RetryHistory=@() }
 
 function Save-Record {
-    $json = $record | ConvertTo-Json -Depth 5
+    $json = $record | ConvertTo-Json -Depth 8
     [IO.File]::WriteAllText($jsonPath, $json, $utf8)
     [IO.File]::WriteAllText((Join-Path $folder 'latest.json'), $json, $utf8)
 }
@@ -104,7 +105,22 @@ try {
     if ($Mode -eq 'backfill') { $argumentText += " --from $DateFrom --to $DateTo" }
     if ($RetryFailed) { $argumentText += ' --retry-failed' }
     if ($PrepareOnly) { $argumentText += ' --prepare-only' }
-    $collection = Invoke-Native $wsl $argumentText 6900
+    $collection = Invoke-KraCollectionAttempts -MaxRetries 2 -RetryDelaySeconds 300 -Run {
+        param($attempt)
+        $record.Attempt=$attempt
+        $record.Status='running'
+        $record.Phase='collection'
+        $record.Remove('NextRetryAt')
+        Save-Record
+        Invoke-Native $wsl $argumentText 6900
+    } -OnRetry {
+        param($attempt, $summary)
+        $record.Phase='retry_wait'
+        $record.Status='retry_wait'
+        $record.NextRetryAt=(Get-Date).AddSeconds(300).ToString('o')
+        $record.RetryHistory += [pscustomobject]@{ Attempt=$attempt; ObservedAt=(Get-Date).ToString('o'); RequestFailure=$summary.requestFailure; NextRetryAt=$record.NextRetryAt }
+        Save-Record
+    }
     $record.ExitCode = $collection.ExitCode
     if ($collection.ExitCode -ne 0) { throw 'WSL collection failed; inspect the captured log.' }
     $lastLine = @($collection.Stdout -split "`r?`n" | Where-Object { $_.Trim() })[-1]

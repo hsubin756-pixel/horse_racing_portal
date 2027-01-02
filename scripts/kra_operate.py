@@ -184,12 +184,18 @@ def run(args):
         status.update({'status': 'failed', 'exitCode': 1,
                        'error': str(exc) if isinstance(exc, (kra.KraError, ValueError))
                        else 'DB·Docker·경로·로컬 기록을 확인하세요.'})
+        if isinstance(exc, kra.KraTransportError):
+            status['requestFailure'] = exc.details
         if 'ledger' in locals() and 'before' in locals():
             try:
                 _, after = ledger.read()
                 status.update({'callsAfter': after['calls'], 'callsThisRun': after['calls']-before['calls']})
             except (OSError, ValueError):
                 pass
+        status['finishedAt'] = datetime.now(ZoneInfo('Asia/Seoul')).isoformat()
+        # The Windows launcher retries only this structured transient failure,
+        # never arbitrary stderr, authentication errors or local corruption.
+        print(json.dumps(status, ensure_ascii=False), flush=True)
         print(status['error'], file=sys.stderr, flush=True)
         return 1
     finally:

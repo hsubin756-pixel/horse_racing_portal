@@ -24,6 +24,7 @@ if ($existing) {
 }
 $launcher = Join-Path $install 'run-kra-daily.ps1'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'run-kra-daily.ps1') -Destination $launcher -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'kra-retry.ps1') -Destination (Join-Path $install 'kra-retry.ps1') -Force
 # No quotes around validated WSL distribution/root arguments: WSL 2.6.3 otherwise sees a literal quoted name.
 & "$env:SystemRoot\System32\wsl.exe" --distribution $Distribution --cd $ProjectPath --exec mkdir -p .runtime/kra/operations
 if ($LASTEXITCODE -ne 0) { throw 'WSL runtime directory setup failed.' }
