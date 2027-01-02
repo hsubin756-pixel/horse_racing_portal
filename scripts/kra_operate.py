@@ -192,6 +192,10 @@ def run(args):
                 status.update({'callsAfter': after['calls'], 'callsThisRun': after['calls']-before['calls']})
             except (OSError, ValueError):
                 pass
+        status['finishedAt'] = datetime.now(ZoneInfo('Asia/Seoul')).isoformat()
+        # The Windows launcher retries only this structured transient failure,
+        # never arbitrary stderr, authentication errors or local corruption.
+        print(json.dumps(status, ensure_ascii=False), flush=True)
         print(status['error'], file=sys.stderr, flush=True)
         return 1
     finally:

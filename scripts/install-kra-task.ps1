@@ -24,6 +24,7 @@ if ($existing) {
 }
 $launcher = Join-Path $install 'run-kra-daily.ps1'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'run-kra-daily.ps1') -Destination $launcher -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'kra-retry.ps1') -Destination (Join-Path $install 'kra-retry.ps1') -Force
 # No quotes around validated WSL distribution/root arguments: WSL 2.6.3 otherwise sees a literal quoted name.
 & "$env:SystemRoot\System32\wsl.exe" --distribution $Distribution --cd $ProjectPath --exec mkdir -p .runtime/kra/operations
 if ($LASTEXITCODE -ne 0) { throw 'WSL runtime directory setup failed.' }
@@ -34,7 +35,7 @@ if ($LASTEXITCODE -ne 0) { throw 'WSL runtime permissions setup failed.' }
 $Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`" -Distribution $Distribution -ProjectPath $ProjectPath -MaxCalls $MaxCalls -DailyCap $DailyCap -RetryFailed"
 $Action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $Arguments
 $Trigger = New-ScheduledTaskTrigger -Daily -At $Time
-$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2) -RestartCount 2 -RestartInterval (New-TimeSpan -Minutes 5)
+$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
 $Principal = New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Trigger -Settings $Settings -Principal $Principal -Description "KRA incremental sync with Docker/DB readiness, durable call cap and captured exit logs. No model promotion." -Force:$Replace
 Write-Output "Installed: $TaskName at $At (Windows local time). Logs: $install\logs; Linux status: .runtime/kra/operations"
